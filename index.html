@@ -1,800 +1,163 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Перевод частей 2 и 3 главы «Архитектура» книги Genode Foundations 26.05. Автор оригинала: Norman Feske, Genode Labs. Оригинал: Recursive system structure и…">
-<title>Genode Foundations 26.05 — Архитектура, части 2 и 3 (EN/RU) — Читалка</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a73e8'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181d" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Н. П. Брусенцов">
+<meta property="og:type" content="article">
+<meta property="og:title" content="[1]">
+<meta property="og:description" content="Н. П. Брусенцов">
+<link rel="icon" href="data:,">
+<title>[1]</title>
 <style>
-:root{
-  color-scheme: light dark;
-  --fs: 48px;        /* размер шрифта всей страницы */
-  --pad-left: 6px;   /* единственный отступ — небольшой левый */
-  --bg:#ffffff;
-  --fg:#191c21;
-  --muted:#66707d;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#0e1116; --fg:#e6e9ee; --muted:#98a2b0; }
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{
-  background:var(--bg);
-  color:var(--fg);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:var(--fs);
-  line-height:1.12;
-  padding:0 0 0 var(--pad-left);
-  text-align:left;
-  /* агрессивные переносы: по слогам плюс разрыв любого длинного слова */
-  hyphens:auto;
-  -webkit-hyphens:auto;
-  overflow-wrap:anywhere;
-  word-break:break-word;
-}
-h1,h2,h3,h4,p,span,div,header,main,article,footer{
-  margin:0;
-  padding:0;
-  max-width:none;
-  font-size:var(--fs);
-  line-height:1.12;
-  font-weight:400;
-}
-h1,h2,h3,h4{font-weight:700}
-.wrap{width:auto;max-width:none;margin:0;padding:0}
-.site-header,.site-footer{background:none;border:0}
-.brand,.site-nav,.kicker,.byline,.site-footer{color:var(--muted)}
-.article-body p.lead{font-size:var(--fs);line-height:1.12}
+:root{color-scheme:light dark;}
+html{font-size:48px;-webkit-hyphens:auto;hyphens:auto;}
+body{margin:0;padding:0 2px 0 4px;-webkit-hyphens:auto;hyphens:auto;background:#ffffff;color:#111111;}
+@media (prefers-color-scheme:dark){body{background:#14181d;color:#e6ebf1;}}
+article{width:100%;max-width:none;margin:0;box-sizing:border-box;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word;word-wrap:break-word;}
+article *,article *::before,article *::after{box-sizing:border-box;}
+h1,h2,h3,h4,h5,h6{font-weight:700;line-height:1.2;margin:1em 0 .5em;-webkit-hyphens:auto;hyphens:auto;}
+h1{font-size:1.5rem;}
+h2{font-size:1.25rem;}
+h3{font-size:1.1rem;}
+h4{font-size:1rem;}
+h5{font-size:.9rem;}
+h6{font-size:.85rem;}
+p,ul,ol,dl,blockquote,figure,pre,table,details{margin:0 0 1em;}
+ul,ol{padding-left:1.1em;}
+li{margin:.15em 0;}
+dl dt{font-weight:700;margin-top:.4em;}
+dl dd{margin-left:1em;}
+pre,code,kbd,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;}
+pre{overflow-x:auto;padding:.3em;background:rgba(0,0,0,.05);}
+@media (prefers-color-scheme:dark){pre{background:rgba(255,255,255,.08);}}
+pre,code,kbd,samp,var,svg,math{-webkit-hyphens:manual;hyphens:manual;}
+img,picture,svg,video,audio{max-width:100%;height:auto;}
+figure{margin:1em 0;}
+figcaption{font-size:.8rem;opacity:.85;}
+table{border-collapse:collapse;max-width:100%;}
+td,th{border:1px solid #bbb;padding:.15em .3em;vertical-align:top;}
+th{text-align:left;}
+caption{text-align:left;font-weight:700;padding-bottom:.2em;}
+.table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
+blockquote{border-left:.1em solid #bbb;margin:1em 0;padding-left:.6em;}
+a{color:#0b57d0;text-decoration:underline;text-underline-offset:.08em;}
+@media (prefers-color-scheme:dark){a{color:#8ab4f8;}}
+hr{border:0;border-top:1px solid #bbb;margin:1em 0;}
+details summary{cursor:pointer;}
+math{font-size:1rem;}
+math[display="block"]{display:block;text-align:center;margin:1em 0;}
+:focus-visible{outline:3px solid #2f7cf6;outline-offset:2px;}
+@media (prefers-color-scheme:dark){:focus-visible{outline-color:#4a9eff;}}
+@media (forced-colors:active){td,th{border-color:CanvasText;}blockquote{border-left-color:CanvasText;}hr{border-top-color:CanvasText;}pre{background:Canvas;color:CanvasText;}}
+@media print{body{background:#fff;color:#000;}a[href]::after{content:" (" attr(href) ")";font-size:.7em;word-break:break-all;}a[href^="#"]::after{content:"";}}
+article{text-align:justify;}
+h1,h2,h3,h4,h5,h6,pre{text-align:left;}
 </style>
 </head>
 <body>
-
-<header class="site-header">
-  <div class="wrap"><span class="brand">Читалка</span> <span class="site-nav">Статья</span></div>
-</header>
-
 <main>
-  <div class="wrap">
-    <article class="article">
-      <header class="article-header">
-        <p class="kicker">Статья</p>
-        <h1>Genode Foundations 26.05 — Архитектура, части 2 и 3 (EN/RU)</h1>
-        <p class="byline">≈ 66 мин чтения · абзацев: 722</p>
-      </header>
-      <div class="article-body">
-<p class="lead">Перевод частей 2 и 3 главы «Архитектура» книги Genode Foundations 26.05. Автор оригинала: Norman Feske, Genode Labs. Оригинал: Recursive system structure и Resource trading.</p>
-<p>Оригинал распространяется по лицензии Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). Этот файл — производная работа (перевод с пояснениями) на тех же условиях.</p>
-<p>Recursive system structure</p>
-<p>Рекурсивная структура системы</p>
-<p>The previous section introduced capability delegation as the fundamental mechanism to share authority over RPC objects between protection domains.</p>
-<p>Предыдущий раздел представил делегирование капабилити как фундаментальный механизм разделения полномочий над RPC-объектами между доменами защиты. Пояснение: RPC — удалённый вызов процедур; капабилити — неподделываемая ссылка-полномочие на объект, слово не склоняется.</p>
-<p>But in the given examples, the client was already in possession of a capability to the server's RPC object.</p>
-<p>Но в приведённых примерах клиент уже владел капабилити на RPC-объект сервера.</p>
-<p>This raises the question of how do clients get acquainted to servers?</p>
-<p>Это поднимает вопрос: как клиенты знакомятся с серверами?</p>
-<p>Component ownership</p>
-<p>Владение компонентами</p>
-<p>In a Genode system, each component (except for the very first component called core) has a parent, which owns the component.</p>
-<p>В системе Genode каждый компонент (кроме самого первого компонента под названием core) имеет родителя, который владеет этим компонентом. Пояснение: core — имя корневого компонента Genode, произносится «кор».</p>
-<p>The ownership relation between a parent and a child is two-fold.</p>
-<p>Отношение владения между родителем и дочерним компонентом двойственно. Пояснение: двойственно — включает два аспекта: ответственность и контроль.</p>
-<p>￼</p>
-<p>On the one hand, ownership stands for responsibility.</p>
-<p>С одной стороны, владение означает ответственность.</p>
-<p>Each component requires physical resources such as the memory or in-kernel data structures that represent the component in the kernel.</p>
-<p>Каждому компоненту нужны физические ресурсы, такие как память или внутрикернеловые структуры данных, которые представляют компонент в кернеле. Пояснение: внутрикернеловый — находящийся внутри кернела; образовано от «кернел» по правилу перевода однокоренных слов.</p>
-<p>The parent is responsible for providing a budget of those physical resources to the child at the child's creation time but also during the child's entire lifetime.</p>
-<p>Родитель отвечает за предоставление бюджета этих физических ресурсов дочернему компоненту в момент его создания, а также на протяжении всего его времени жизни.</p>
-<p>As the parent has to assign a fraction of its own physical resources to its children, it is the parent's natural interest to maintain the balance of the physical resources split between itself and each of its children.</p>
-<p>Поскольку родитель должен выделять долю своих собственных физических ресурсов дочерним компонентам, ему естественно выгодно поддерживать баланс физических ресурсов, разделённых между ним самим и каждым из его дочерних компонентов.</p>
-<p>Besides being the provider of resources, the parent defines all aspects of the child's execution and serves as the child's primary point of contact for seeking acquaintances with other components.</p>
-<p>Помимо того, что родитель поставляет ресурсы, он определяет все аспекты исполнения дочернего компонента и служит для него главной точкой контакта при поиске знакомств с другими компонентами.</p>
-<p>On the other hand, ownership stands for control.</p>
-<p>С другой стороны, владение означает контроль.</p>
-<p>Because the parent has created its children out of its own resources, it is in the position to exercise ultimate power over its children.</p>
-<p>Поскольку родитель создал свои дочерние компоненты из собственных ресурсов, он находится в положении, позволяющем осуществлять над ними высшую власть.</p>
-<p>This includes the decision to destruct a child at any time in order to regain the resources that were assigned to the child.</p>
-<p>Это включает решение уничтожить дочерний компонент в любой момент, чтобы вернуть ресурсы, которые были ему выделены.</p>
-<p>But it is also in control over the relationships of the child with other components known to the parent.</p>
-<p>Но он также контролирует отношения дочернего компонента с другими компонентами, известными родителю.</p>
-<p>Each new component is created as an empty protection domain.</p>
-<p>Каждый новый компонент создаётся как пустой домен защиты. Пояснение: домен защиты (PD) — изолированное адресное пространство со своими правами доступа.</p>
-<p>It is up to the parent to populate the protection domain with code and data, and to create a thread that executes the code within the protection domain.</p>
-<p>Родитель сам наполняет домен защиты кодом и данными и создаёт нить, которая исполняет этот код внутри домена защиты.</p>
-<p>At creation time, the parent installs a single capability called parent capability into the new protection domain.</p>
-<p>В момент создания родитель устанавливает в новый домен защиты единственную капабилити, называемую родительской капабилити.</p>
-<p>The parent capability enables the child to perform RPC calls to the parent.</p>
-<p>Родительская капабилити позволяет дочернему компоненту выполнять RPC-вызовы к родителю.</p>
-<p>The child is unaware of anything else that exists in the Genode system.</p>
-<p>Дочерний компонент не знает ни о чём другом, что существует в системе Genode.</p>
-<p>It does not even know its own identity nor the identity of its parent.</p>
-<p>Он не знает даже собственной идентичности, как и идентичности своего родителя. Пояснение: идентичность — то, кем объект является в системе, а не числовой идентификатор.</p>
-<p>All it can do is issue calls to its parent using the parent capability.</p>
-<p>Всё, что он может, — это делать вызовы к своему родителю, используя родительскую капабилити.</p>
-<p>Figure 2 depicts the situation right after the creation of a child component.</p>
-<p>Рисунок 2 изображает ситуацию сразу после создания дочернего компонента.</p>
-<p>A thread in the parent component created a new protection domain and a thread residing in the protection domain.</p>
-<p>Нить в родительском компоненте создала новый домен защиты и нить, находящуюся в этом домене защиты.</p>
-<p>It also installed the parent capability referring to an RPC object provided by the parent.</p>
-<p>Она также установила родительскую капабилити, ссылающуюся на RPC-объект, предоставленный родителем.</p>
-<p>To provide the RPC object, the parent has to maintain an entrypoint.</p>
-<p>Чтобы предоставить RPC-объект, родитель должен поддерживать точку входа. Пояснение: точка входа (entrypoint) — объект, принимающий входящие RPC-вызовы и распределяющий их по нитям.</p>
-<p>For brevity, entrypoints are not depicted in this and the following figures.</p>
-<p>Для краткости точки входа не изображены на этом и последующих рисунках.</p>
-<p>Section Component creation covers the procedure of creating a component in detail.</p>
-<p>Раздел Создание компонента подробно описывает процедуру создания компонента.</p>
-<p>The ownership relation between parent and child implies that each component has to inherently trust its parent.</p>
-<p>Отношение владения между родителем и дочерним компонентом подразумевает, что каждый компонент должен по самой своей природе доверять своему родителю.</p>
-<p>From a child's perspective, its parent is as powerful as the kernel.</p>
-<p>С точки зрения дочернего компонента его родитель так же могущественен, как кернел.</p>
-<p>Whereas the child has to trust its parent, a parent does not necessarily need to trust its children.</p>
-<p>Тогда как дочерний компонент обязан доверять родителю, родителю не обязательно доверять своим дочерним компонентам.</p>
-<p>Tree of components</p>
-<p>Дерево компонентов</p>
-<p>The parent-child relationship is not limited to a single level.</p>
-<p>Отношение «родитель — дочерний компонент» не ограничено одним уровнем.</p>
-<p>Child components are free to use their resources to create further children, thereby forming a tree of components.</p>
-<p>Дочерние компоненты вправе использовать свои ресурсы для создания дальнейших дочерних компонентов, формируя тем самым дерево компонентов.</p>
-<p>Figure 3 shows an example scenario.</p>
-<p>Рисунок 3 показывает пример сценария.</p>
-<p>The init component creates subsystems according to its configuration.</p>
-<p>Компонент init создаёт подсистемы согласно своей конфигурации. Пояснение: init — имя компонента-инициатора, произносится «инит».</p>
-<p>In the example, it created two children, namely a GUI and a launcher.</p>
-<p>В этом примере он создал двух дочерних компонентов, а именно GUI и launcher. Пояснение: GUI — графический интерфейс пользователя; launcher — компонент-запускатель.</p>
-<p>The latter allows the user to interactively create further subsystems.</p>
-<p>Последний позволяет пользователю интерактивно создавать дальнейшие подсистемы.</p>
-<p>In the example, launcher was used to start an application.</p>
-<p>В этом примере launcher был использован для запуска приложения.</p>
-<p>At each position in the tree, the parent-child interface is the same.</p>
-<p>В каждой позиции дерева интерфейс «родитель — дочерний компонент» одинаков.</p>
-<p>The position of a component within the tree is just a matter of composition.</p>
-<p>Позиция компонента в дереве — это просто вопрос композиции. Пояснение: композиция — способ сборки системы из компонентов, задаваемый конфигурацией.</p>
-<p>For example, by a mere configuration change of init, the application could be started directly by the init component and would thereby not be subjected to the launcher.</p>
-<p>Например, одним лишь изменением конфигурации init приложение могло бы запускаться напрямую компонентом init и тем самым не было бы подчинено launcher. Пояснение: subjected — подчинён, то есть находился бы под управлением launcher.</p>
-<p>Services and sessions</p>
-<p>Сервисы и сессии</p>
-<p>The primary purpose of the parent interface is the establishment of communication channels between components.</p>
-<p>Главная цель родительского интерфейса — установление каналов связи между компонентами.</p>
-<p>Any component can inform its parent about a service that it provides.</p>
-<p>Любой компонент может сообщить своему родителю о сервисе, который он предоставляет.</p>
-<p>In order to provide a service, a component needs to create an RPC object implementing the so-called root interface.</p>
-<p>Чтобы предоставлять сервис, компоненту нужно создать RPC-объект, реализующий так называемый корневой интерфейс. Пояснение: корневой (root) интерфейс — интерфейс сервиса для создания и уничтожения сессий; с суперпользователем не связан.</p>
-<p>The root interface offers functions for creating and destroying sessions of the service.</p>
-<p>Корневой интерфейс предлагает функции для создания и уничтожения сессий сервиса.</p>
-<p>Figure 4 shows a scenario where the GUI component announces its service to the init component.</p>
-<p>Рисунок 4 показывает сценарий, в котором компонент GUI объявляет свой сервис компоненту init.</p>
-<p>The announce function takes the service name and the capability for the service's root interface as arguments.</p>
-<p>Функция announce принимает в качестве аргументов имя сервиса и капабилити на корневой интерфейс сервиса. Пояснение: announce — имя функции родительского интерфейса, означает «объявить».</p>
-<p>Thereby, the root capability is delegated from the GUI to init.</p>
-<p>Тем самым корневая капабилити делегируется от GUI к init.</p>
-<p>It is up to the parent to decide what to do with the announced information.</p>
-<p>Родитель сам решает, что делать с объявленной информацией.</p>
-<p>The parent may ignore the announcement or remember that the child &quot;GUI&quot; provides a service &quot;GUI&quot;.</p>
-<p>Родитель может проигнорировать объявление или запомнить, что дочерний компонент &quot;GUI&quot; предоставляет сервис &quot;GUI&quot;.</p>
-<p>A component can announce any number of services via subsequent announce calls.</p>
-<p>Компонент может объявить любое число сервисов последующими вызовами announce.</p>
-<p>The counterpart of the service announcement is the creation of a session by a client by issuing a session request to its parent.</p>
-<p>Парная операция к объявлению сервиса — создание сессии клиентом путём выдачи своему родителю запроса сессии. Пояснение: в оригинале курсивом выделено имя функции session родительского интерфейса.</p>
-<p>Figure 5 shows the scenario where the application requests a &quot;GUI&quot; session.</p>
-<p>Рисунок 5 показывает сценарий, в котором приложение запрашивает сессию &quot;GUI&quot;.</p>
-<p>Along with the session call, the client specifies the type of the service and a number of session arguments.</p>
-<p>Вместе с вызовом session клиент указывает тип сервиса и ряд аргументов сессии.</p>
-<p>The session arguments enable the client to inform the server about various properties of the desired session.</p>
-<p>Аргументы сессии позволяют клиенту сообщить серверу о различных свойствах желаемой сессии.</p>
-<p>In the example, the client informs the server that the client's window should be labeled with the name &quot;browser&quot;.</p>
-<p>В этом примере клиент сообщает серверу, что окно клиента должно быть помечено именем &quot;browser&quot;. Пояснение: метка (label) — строковый атрибут сессии, по которому политики различают клиентов.</p>
-<p>As a result of the session request, the client expects to obtain a capability to an RPC object that implements the session interface of the requested service.</p>
-<p>В результате запроса сессии клиент ожидает получить капабилити на RPC-объект, который реализует интерфейс сессии запрошенного сервиса.</p>
-<p>Such a capability is called session capability.</p>
-<p>Такая капабилити называется сессионной капабилити.</p>
-<p>When the parent receives a session request from a child, it is free to take a policy decision on how to respond to the request.</p>
-<p>Когда родитель получает запрос сессии от дочернего компонента, он свободен принять решение согласно своей политике о том, как ответить на запрос. Пояснение: политика (policy) — набор правил, по которым компонент управляет запросами.</p>
-<p>This decision is closely related to the management of resources described in Section Trading memory between clients and servers.</p>
-<p>Это решение тесно связано с управлением ресурсов, описанным в разделе Торговля памятью между клиентами и серверами.</p>
-<p>There are the following options.</p>
-<p>Есть следующие варианты.</p>
-<p>Parent denies the service<br>Родитель отказывает в сервисе</p>
-<p>The parent may deny the request and thereby prevent the child from using a particular service.</p>
-<p>Родитель может отклонить запрос и тем самым не допустить дочерний компонент к использованию конкретного сервиса.</p>
-<p>Parent provides the service<br>Родитель предоставляет сервис</p>
-<p>The parent could decide to implement the requested service by itself by handing out a session capability for a locally implemented RPC object to the child.</p>
-<p>Родитель может решить реализовать запрошенный сервис самостоятельно, выдав дочернему компоненту сессионную капабилити на локально реализованный RPC-объект.</p>
-<p>Server is another child<br>Сервер — другой дочерний компонент</p>
-<p>If the parent has received an announcement of the service from another child, it may decide to direct the session request to the other child.</p>
-<p>Если родитель получил объявление сервиса от другого дочернего компонента, он может решить направить запрос сессии этому другому дочернему компоненту.</p>
-<p>Forward to grandparent<br>Пересылка прародителю</p>
-<p>The parent may decide to request a session in the name of its child from its own parent.</p>
-<p>Родитель может решить запросить сессию от имени своего дочернего компонента у своего собственного родителя. Пояснение: прародитель (grandparent) — родитель родителя.</p>
-<p>Figure 5 illustrates the latter option where the launcher responds to the application's session request by issuing a session request to its parent, the init component.</p>
-<p>Рисунок 5 иллюстрирует последний вариант, когда launcher отвечает на запрос сессии приложения, выдавая запрос сессии своему родителю — компоненту init.</p>
-<p>Note that by requesting a session in the name of its child, the launcher is able to modify the session arguments according to its policy.</p>
-<p>Заметьте: запрашивая сессию от имени своего дочернего компонента, launcher может изменять аргументы сессии согласно своей политике.</p>
-<p>In the example, the launcher imposes the use of a different label to the session.</p>
-<p>В этом примере launcher навязывает сессии использование другой метки.</p>
-<p>When init receives the session request from the launcher, it is up to init to take a policy decision with the same principle options.</p>
-<p>Когда init получает запрос сессии от launcher, уже init принимает решение согласно своей политике с теми же принципиальными вариантами.</p>
-<p>In fact, each component that sits in between the client and the server along the branches of the ownership tree can impose its policy onto sessions.</p>
-<p>Фактически каждый компонент, находящийся между клиентом и сервером вдоль ветвей дерева владения, может навязать сессиям свою политику.</p>
-<p>The routing of the session request and the final session arguments as received by the server are the result of the successive application of all policies along the route.</p>
-<p>Маршрутизация запроса сессии и итоговые аргументы сессии, полученные сервером, — результат последовательного применения всех политик вдоль маршрута.</p>
-<p>Because the GUI announced its &quot;GUI&quot; service beforehand, init is in possession of the root capability, which enables it to create and destroy GUI sessions.</p>
-<p>Поскольку GUI заранее объявил свой сервис &quot;GUI&quot;, init владеет корневой капабилити, которая позволяет ему создавать и уничтожать GUI-сессии.</p>
-<p>It decides to respond to the launcher's session request by triggering the GUI-session creation at the GUI component's root interface.</p>
-<p>Он решает ответить на запрос сессии от launcher, запуская создание GUI-сессии на корневом интерфейсе компонента GUI.</p>
-<p>The GUI component responds to this request with the creation of a new GUI session and attaches the received session arguments to the new session.</p>
-<p>Компонент GUI отвечает на этот запрос созданием новой GUI-сессии и прикрепляет полученные аргументы сессии к новой сессии.</p>
-<p>The accumulated session policy is thereby tied to the session's RPC object.</p>
-<p>Накопленная политика сессии тем самым привязывается к RPC-объекту сессии.</p>
-<p>The RPC object is accompanied with its corresponding session capability, which is delegated along the entire call chain up to the originator of the session request (Section Delegation of authority and ownership).</p>
-<p>RPC-объект сопровождается соответствующей ему сессионной капабилити, которая делегируется вдоль всей цепочки вызовов до инициатора запроса сессии (раздел Делегирование полномочий и владения).</p>
-<p>Once the application's session request returns, the application can interact directly with the GUI session using the session capability.</p>
-<p>Как только запрос сессии приложения возвращается, приложение может взаимодействовать с GUI-сессией напрямую, используя сессионную капабилити.</p>
-<p>The differentiation between session creation and session use aligns two seemingly conflicting goals with each other, namely efficiency and the application of the security policies by potentially many components.</p>
-<p>Разделение создания сессии и использования сессии согласует две кажущиеся противоречивыми цели, а именно эффективность и применение политик безопасности потенциально многими компонентами.</p>
-<p>All components on the route between client and server are involved in the creation of the session and can thereby impose their policies on the session.</p>
-<p>Все компоненты на маршруте между клиентом и сервером участвуют в создании сессии и тем самым могут навязать сессии свои политики.</p>
-<p>Once established, the direct communication channel between client and server via the session capability allows for the efficient interaction between the two components.</p>
-<p>После установления прямой канал связи между клиентом и сервером через сессионную капабилити обеспечивает эффективное взаимодействие двух компонентов.</p>
-<p>For the actual use of the session, the intermediate components are not on the performance-critical path.</p>
-<p>При фактическом использовании сессии промежуточные компоненты не находятся на критичном для производительности пути.</p>
-<p>Client-server relationship</p>
-<p>Клиент-серверные отношения</p>
-<p>Whereas the role of a component as a child is dictated by the strict ownership relation that implies that the child has to ultimately trust its parent, the role of a component as client or server is more diverse.</p>
-<p>Тогда как роль компонента как дочернего компонента продиктована строгим отношением владения, которое подразумевает, что дочерний компонент должен безусловно доверять своему родителю, роль компонента как клиента или сервера более разнообразна.</p>
-<p>In its role of a client that obtained a session capability as result of a session request from its parent, a component is unaware of the real identity of the server.</p>
-<p>В своей роли клиента, получившего сессионную капабилити в результате запроса сессии к своему родителю, компонент не знает реальной идентичности сервера.</p>
-<p>It is unable to judge the trustworthiness of the server.</p>
-<p>Он не способен судить о том, насколько сервер заслуживает доверия.</p>
-<p>However, it obtained the session from its parent, which the client ultimately trusts.</p>
-<p>Однако он получил сессию от своего родителя, которому клиент безусловно доверяет.</p>
-<p>Whichever session capability was handed out by the parent, the client is not in the position to question the parent's decision.</p>
-<p>Какую бы сессионную капабилити родитель ни выдал, клиент не в том положении, чтобы оспаривать решение родителя.</p>
-<p>Even though the integrity of the session capability can be taken for granted, the client does not need to trust the server in the same way as it trusts its parent.</p>
-<p>Хотя целостность сессионной капабилити можно считать гарантированной, клиенту не нужно доверять серверу так же, как он доверяет своему родителю.</p>
-<p>By invoking the capability, the client is in full control over the information it reveals to the server in the form of RPC arguments.</p>
-<p>Вызывая капабилити, клиент полностью контролирует информацию, которую он раскрывает серверу в форме аргументов RPC.</p>
-<p>The confidentiality and integrity of its internal state is protected.</p>
-<p>Конфиденциальность и целостность его внутреннего состояния защищены.</p>
-<p>Furthermore, the invocation of a capability cannot have side effects on the client's protection domain other than the retrieval of RPC results.</p>
-<p>Более того, вызов капабилити не может иметь побочных эффектов на домен защиты клиента, кроме получения результатов RPC.</p>
-<p>So the integrity of the client's internal state is protected.</p>
-<p>Так что целостность внутреннего состояния клиента защищена.</p>
-<p>However, when invoking a capability, the client hands over the flow of execution to the server.</p>
-<p>Однако при вызове капабилити клиент передаёт поток исполнения серверу.</p>
-<p>The client is blocked until the server responds to the request.</p>
-<p>Клиент заблокирован, пока сервер не ответит на запрос.</p>
-<p>A misbehaving server may never respond and thereby block the client infinitely.</p>
-<p>Недобросовестно ведущий себя сервер может никогда не ответить и тем самым бесконечно блокировать клиента. Пояснение: misbehaving — ведущий себя неправильно, злонамеренно или из-за ошибки.</p>
-<p>Therefore, with respect to the liveliness of the client, the client has to trust the server.</p>
-<p>Поэтому в отношении живости клиента клиент должен доверять серверу. Пояснение: в оригинале liveliness; имеется в виду liveness — живость: гарантия того, что исполнение продолжается и компонент не заблокирован навсегда.</p>
-<p>To empathize with the role of a component as a client, a capability invocation can be compared to the call of a function of an opaque 3rd-party library.</p>
-<p>Чтобы прочувствовать роль компонента как клиента, вызов капабилити можно сравнить с вызовом функции непрозрачной сторонней библиотеки. Пояснение: непрозрачная библиотека — библиотека, чьё внутреннее устройство и поведение вызывающей стороне неизвестны.</p>
-<p>When calling such a library function, the caller can never be certain to regain control.</p>
-<p>При вызове такой библиотечной функции вызывающий никогда не может быть уверен, что вернёт себе управление.</p>
-<p>It just expects that a function returns at some point.</p>
-<p>Он лишь ожидает, что функция когда-нибудь вернётся.</p>
-<p>However, in contrast to a call of a library function, a capability invocation does not put the integrity and confidentiality of the client's internal state at risk.</p>
-<p>Однако, в отличие от вызова библиотечной функции, вызов капабилити не подвергает риску целостность и конфиденциальность внутреннего состояния клиента.</p>
-<p>Servers do not trust their clients</p>
-<p>Серверы не доверяют своим клиентам</p>
-<p>When exercising the role of a server, a component should generally not trust its clients.</p>
-<p>Исполняя роль сервера, компонент, как правило, не должен доверять своим клиентам.</p>
-<p>On the contrary, from the server's perspective, clients should be expected to misbehave.</p>
-<p>Напротив, с точки зрения сервера следует ожидать, что клиенты будут вести себя неправильно.</p>
-<p>This has two practical implications.</p>
-<p>У этого есть два практических следствия.</p>
-<p>First, a server is responsible for validating the arguments of incoming RPC requests.</p>
-<p>Первое: сервер отвечает за проверку аргументов входящих RPC-запросов.</p>
-<p>Second, a server should never make itself dependent on the good will of its clients.</p>
-<p>Второе: сервер никогда не должен ставить себя в зависимость от доброй воли своих клиентов.</p>
-<p>For example, a server should generally not invoke a capability obtained from one of its clients.</p>
-<p>Например, сервер, как правило, не должен вызывать капабилити, полученную от одного из своих клиентов.</p>
-<p>A malicious client could have delegated a capability to a non-responding RPC object, which may block the server forever when invoked and thereby make the server unavailable for all clients.</p>
-<p>Злонамеренный клиент мог делегировать капабилити на неотвечающий RPC-объект, который при вызове может навсегда заблокировать сервер и тем самым сделать сервер недоступным для всех клиентов.</p>
-<p>As another example, the server must always be in control over the physical memory resources used for a shared-memory interface between itself and its clients.</p>
-<p>Другой пример: сервер всегда должен контролировать ресурсы физической памяти, используемые для интерфейса шареной памяти между ним и его клиентами. Пояснение: шареный — совместно используемый, по правилу перевода слова shared; шареная память отображена в адресные пространства нескольких участников.</p>
-<p>Otherwise, if a client was in control over the used memory, it could revoke the memory from the server at any time, possibly triggering a fault at the server.</p>
-<p>Иначе, если бы клиент контролировал используемую память, он мог бы в любой момент отозвать память у сервера, возможно вызвав сбой на сервере.</p>
-<p>The establishment of shared memory is described in detail in Section Shared memory.</p>
-<p>Установление шареной памяти подробно описано в разделе Шареная память.</p>
-<p>Similarly to the role as client, the internal state of a server is protected from its clients with respect to integrity and confidentiality.</p>
-<p>Подобно роли клиента, внутреннее состояние сервера защищено от его клиентов в отношении целостности и конфиденциальности.</p>
-<p>In contrast to a client, however, the liveliness of a server is protected as well.</p>
-<p>В отличие от клиента, однако, живость сервера тоже защищена.</p>
-<p>A server never needs to wait for any response from a client.</p>
-<p>Серверу никогда не нужно ждать какого-либо ответа от клиента.</p>
-<p>By responding to an RPC request, the server does immediately become ready to accept the next RPC request without any prior handshake with the client of the first request.</p>
-<p>Ответив на RPC-запрос, сервер сразу становится готовым принять следующий RPC-запрос без какого-либо предварительного рукопожатия с клиентом первого запроса. Пояснение: рукопожатие (handshake) — предварительный обмен подтверждениями между сторонами.</p>
-<p>Ownership and lifetime of a session</p>
-<p>Владение и время жизни сессии</p>
-<p>The object identity of a session RPC object and additional RPC objects that may have been created via the session is owned by the server.</p>
-<p>Идентичность объекта сессионного RPC-объекта и дополнительных RPC-объектов, которые могли быть созданы через сессию, принадлежит серверу. Пояснение: идентичность объекта — уникальная сущность RPC-объекта, поддерживаемая кернелом; её уничтожение делает все ссылающиеся капабилити недействительными.</p>
-<p>So the server is in control over the lifetime of those RPC objects.</p>
-<p>Так что сервер контролирует время жизни этих RPC-объектов.</p>
-<p>The client is not in the immediate position to dictate the server when to close a session because it has no power over the server.</p>
-<p>Клиент не в том положении, чтобы напрямую диктовать серверу, когда закрыть сессию, потому что у него нет власти над сервером.</p>
-<p>Instead, the procedure of closing a session follows the same chain of commands as involved in the session creation.</p>
-<p>Вместо этого процедура закрытия сессии следует той же цепочке команд, что задействована при создании сессии.</p>
-<p>The common parent of client and server plays the role of a broker, which is trusted by both parties.</p>
-<p>Общий родитель клиента и сервера играет роль посредника, которому доверяют обе стороны. Пояснение: посредник (broker) — доверенная обеими сторонами инстанция, передающая запросы.</p>
-<p>From the client's perspective, closing a session is a request to its parent.</p>
-<p>С точки зрения клиента закрытие сессии — это запрос к его родителю.</p>
-<p>The client has to accept that the response to such a request is up to the policy of the parent.</p>
-<p>Клиент должен принять, что ответ на такой запрос зависит от политики родителя.</p>
-<p>The closing of a session can alternatively be initiated by all nodes of the component tree that were involved in the session creation.</p>
-<p>Кроме того, закрытие сессии может быть инициировано любым из узлов дерева компонентов, участвовавших в создании сессии.</p>
-<p>From the perspective of a server that is implemented by a child, the request to close a session originates from its parent, which, as the owner of the server, represents an authority that must be ultimately obeyed.</p>
-<p>С точки зрения сервера, реализованного дочерним компонентом, запрос на закрытие сессии исходит от его родителя, который, как владелец сервера, представляет власть, которой в конечном счёте нужно подчиняться.</p>
-<p>If the server complies, the object identity of the session's RPC object vanishes.</p>
-<p>Если сервер подчиняется, идентичность объекта RPC-объекта сессии исчезает.</p>
-<p>Since the kernel invalidates capabilities once their associated RPC object is destroyed, all capabilities referring to the RPC object - however delegated - are implicitly revoked as a side effect.</p>
-<p>Поскольку кернел делает капабилити недействительными, как только связанный с ними RPC-объект уничтожен, все капабилити, ссылающиеся на этот RPC-объект, — как бы они ни были делегированы — неявно отзываются как побочный эффект.</p>
-<p>Still, a server may ignore the session-close request.</p>
-<p>И всё же сервер может проигнорировать запрос на закрытие сессии.</p>
-<p>In this case, the parent of a server might take steps to enforce its will by destructing the server altogether.</p>
-<p>В этом случае родитель сервера может принять меры, чтобы принудительно исполнить свою волю, уничтожив сервер целиком.</p>
-<p>Trustworthiness of servers</p>
-<p>Надёжность серверов Пояснение: trustworthiness — насколько серверу можно доверять.</p>
-<p>Servers that are shared by clients of different security levels must be designed and implemented with special care.</p>
-<p>Серверы, шареные клиентами разных уровней безопасности, должны проектироваться и реализовываться с особой тщательностью.</p>
-<p>Besides the correct response to session-close requests, another consideration is the adherence to the security policy as configured by the parent.</p>
-<p>Помимо корректного ответа на запросы закрытия сессии, ещё одно соображение — соблюдение политики безопасности, настроенной родителем.</p>
-<p>The mere fact that a server is a child of its parent does not imply that the parent won't need to trust it in some respects.</p>
-<p>Сам по себе факт, что сервер является дочерним компонентом своего родителя, не означает, что родителю не придётся в некоторых отношениях ему доверять.</p>
-<p>In cases where is not viable to trust the server (e.g., because the server is based on ported software that is too complex for thorough evaluation), certain security properties such as the effectiveness of closing sessions could be enforced by a small (and thereby trustworthy) intermediate server that sits in-between the real server and the client.</p>
-<p>В случаях, когда доверять серверу неприемлемо (например, потому что сервер основан на портированном программном обеспечении, слишком сложном для тщательной оценки), определённые свойства безопасности, такие как действенность закрытия сессий, могли бы обеспечиваться небольшим (и тем самым заслуживающим доверия) промежуточным сервером, находящимся между реальным сервером и клиентом. Пояснение: портированное ПО — перенесённое с другой платформы; в оригинале опечатка «where is not viable», читается как «where it is not viable».</p>
-<p>This intermediate server would then effectively wrap the server's session interface.</p>
-<p>Этот промежуточный сервер тогда фактически оборачивал бы интерфейс сессии сервера. Пояснение: оборачивать (wrap) — перехватывать вызовы интерфейса, оставаясь прослойкой между клиентом и сервером.</p>
-<p>Resource trading</p>
-<p>Торговля ресурсами</p>
-<p>As introduced in Section Component ownership, child components are created out of the resources of their respective parent components.</p>
-<p>Как представлено в разделе Владение компонентами, дочерние компоненты создаются из ресурсов своих соответствующих родительских компонентов.</p>
-<p>This section describes the underlying mechanism.</p>
-<p>Этот раздел описывает лежащий в основе механизм.</p>
-<p>It first introduces the concept of PD sessions as resource accounts in Section Resource assignment.</p>
-<p>Сначала он вводит понятие PD-сессий как счетов ресурсов в разделе Назначение ресурсов. Пояснение: PD — protection domain, домен защиты; PD-сессия — счёт ресурсов компонента в core.</p>
-<p>Section Trading memory between clients and servers explains how PD sessions are used to trade resources between components.</p>
-<p>Раздел Торговля памятью между клиентами и серверами объясняет, как PD-сессии используются для торговли ресурсами между компонентами.</p>
-<p>The resource-trading mechanism ultimately allows servers to become resilient against client-driven resource-exhaustion attacks.</p>
-<p>Механизм торговли ресурсами в конечном счёте позволяет серверам стать устойчивыми к атакам исчерпания ресурсов, инициируемым клиентами.</p>
-<p>However, such servers need to take special precautions that are explained in Section Component-local heap partitioning.</p>
-<p>Однако таким серверам нужно принимать особые меры предосторожности, которые объясняются в разделе Разбиение локальной кучи компонента на разделы.</p>
-<p>Section Dynamic resource balancing presents a mechanism for the dynamic balancing of resources among cooperative components.</p>
-<p>Раздел Динамическая балансировка ресурсов представляет механизм динамической балансировки ресурсов между сотрудничающими компонентами.</p>
-<p>Resource assignment</p>
-<p>Назначение ресурсов</p>
-<p>In general, it is the operating system's job to manage the physical resources of the machine in a way that enables multiple applications to utilize them in a safe and efficient manner.</p>
-<p>В общем случае задача операционной системы — управлять физическими ресурсами машины так, чтобы множество приложений могли использовать их сэйф и эффективным образом. Пояснение: safe переведено как «сэйф» по правилу; здесь смысл — без вреда для системы (safety, сэйфети), в отличие от secure — защищённый от атак.</p>
-<p>The physical resources are foremost the physical memory, the processing time of the CPUs, and devices.</p>
-<p>Физические ресурсы — это прежде всего физическая память, время обработки центральных процессоров и устройства.</p>
-<p>The traditional approach to resource management</p>
-<p>Традиционный подход к управлению ресурсами</p>
-<p>Traditional operating systems usually provide abstractions of physical resources to applications running on top of the operating system.</p>
-<p>Традиционные операционные системы обычно предоставляют абстракции физических ресурсов приложениям, работающим поверх операционной системы.</p>
-<p>For example, instead of exposing the real interface of a device to an application, a Unix kernel provides a representation of the device as a pseudo file in the virtual file system.</p>
-<p>Например, вместо того чтобы раскрыть приложению реальный интерфейс устройства, кернел Unix предоставляет представление устройства как псевдофайла в виртуальной файловой системе. Пояснение: псевдофайл — объект файловой системы без данных на диске, служащий интерфейсом к устройству.</p>
-<p>An application interacts with the device indirectly by operating on the respective pseudo file via a device-class-specific API (ioctl operations).</p>
-<p>Приложение взаимодействует с устройством косвенно, оперируя соответствующим псевдофайлом через API, специфичный для класса устройства (операции ioctl). Пояснение: ioctl — системные вызовы управления устройством; API — интерфейс прикладного программирования.</p>
-<p>As another example, a traditional OS kernel provides each application with an arbitrary amount of virtual memory, which may be much larger than the available physical memory.</p>
-<p>Другой пример: кернел традиционной ОС предоставляет каждому приложению произвольный объём виртуальной памяти, который может быть намного больше доступной физической памяти.</p>
-<p>The application's virtual memory is backed with physical memory not before the application actually uses the memory.</p>
-<p>Виртуальная память приложения обеспечивается физической памятью не раньше, чем приложение фактически использует эту память.</p>
-<p>The pretension of unlimited memory by the kernel relieves application developers from considering memory as a limited resource.</p>
-<p>Претензия кернела на неограниченную память избавляет разработчиков приложений от необходимости рассматривать память как ограниченный ресурс.</p>
-<p>On the other hand, this convenient abstraction creates problems that are extremely hard or even impossible to solve by the OS kernel.</p>
-<p>С другой стороны, эта удобная абстракция создаёт проблемы, которые кернелу ОС чрезвычайно трудно или даже невозможно решить.</p>
-<p>The amount of physical memory that is at the disposal for backing virtual memory is limited.</p>
-<p>Количество физической памяти, находящейся в распоряжении для обеспечения виртуальной памяти, ограничено.</p>
-<p>Traditional OS kernels employ strategies to uphold the illusion of unlimited memory by swapping memory pages to disk.</p>
-<p>Кернелы традиционных ОС применяют стратегии поддержания иллюзии неограниченной памяти, выгружая страницы памяти на диск. Пояснение: выгрузка страниц (swapping, свопинг) — перенос содержимого страниц памяти на диск.</p>
-<p>However, the swap space on disk is ultimately limited, too.</p>
-<p>Однако область подкачки на диске в конечном счёте тоже ограничена.</p>
-<p>At one point, when the physical resources are exhausted, the pretension of unlimited memory becomes a leaky abstraction and forces the kernel to take extreme decisions such as killing arbitrary processes to free up physical memory.</p>
-<p>В какой-то момент, когда физические ресурсы исчерпаны, претензия на неограниченную память становится дырявой абстракцией и вынуждает кернел принимать крайние решения, такие как убийство произвольных процессов, чтобы освободить физическую память. Пояснение: дырявая абстракция (leaky abstraction) — абстракция, которая в крайних условиях перестаёт скрывать реальные ограничения.</p>
-<p>Multiple applications including critical applications as well as potentially misbehaving applications share one pool of physical resources.</p>
-<p>Множество приложений, включая критичные, а также потенциально ведущие себя неправильно, разделяют один пул физических ресурсов. Пояснение: пул — общий запас ресурсов.</p>
-<p>In the presence of a misbehaving application that exhausts the physical memory, all applications are equally put at risk.</p>
-<p>При наличии ведущего себя неправильно приложения, которое исчерпывает физическую память, все приложения одинаково подвергаются риску.</p>
-<p>Third, by granting each application the legitimate ability to consume as much memory as the application desires, applications cannot be held accountable for their consumption of physical memory.</p>
-<p>Третье: предоставляя каждому приложению законную возможность потреблять столько памяти, сколько приложение желает, нельзя призвать приложения к ответу за их потребление физической памяти.</p>
-<p>The kernel cannot distinguish a misbehaving from a well-behaving memory-demanding application.</p>
-<p>Кернел не может отличить ведущее себя неправильно требовательное к памяти приложение от ведущего себя правильно.</p>
-<p>There are several approaches to relieve those problems.</p>
-<p>Есть несколько подходов к смягчению этих проблем.</p>
-<p>For example, OS kernels that are optimized for resource utilization may employ heuristics that take the application behavior into account for parametrizing page-swapping strategies.</p>
-<p>Например, кернелы ОС, оптимизированные под использование ресурсов, могут применять эвристики, которые учитывают поведение приложений при параметризации стратегий выгрузки страниц. Пояснение: эвристика — практическое правило, дающее приемлемое, но не гарантированно оптимальное решение.</p>
-<p>Another example is the provisioning of a facility for pinned memory to applications.</p>
-<p>Другой пример — предоставление приложениям механизма закреплённой памяти.</p>
-<p>Such memory is guaranteed to be backed by physical memory.</p>
-<p>Такая память гарантированно обеспечена физической памятью. Пояснение: закреплённая (pinned) память не выгружается на диск и постоянно находится в физической памяти.</p>
-<p>But such a facility bears the risk of allowing any application to exhaust physical memory directly.</p>
-<p>Но такое средство несёт риск того, что любое приложение сможет напрямую исчерпать физическую память.</p>
-<p>Hence, further heuristics are needed to limit the amount of pinned memory an application may use.</p>
-<p>Следовательно, нужны дополнительные эвристики, чтобы ограничить объём закреплённой памяти, который приложение может использовать.</p>
-<p>Those counter measures and heuristics, while making the OS kernel more complex, are mere attempts to fight symptoms but unable to solve the actual problems caused by the lack of accounting.</p>
-<p>Эти контрмеры и эвристики, усложняя кернел ОС, являются лишь попытками бороться с симптомами, но не способны решить сами проблемы, вызванные отсутствием учёта.</p>
-<p>The behavior of such systems remains largely indeterministic.</p>
-<p>Поведение таких систем остаётся в значительной мере недетерминированным.</p>
-<p>As a further consequence of the abstraction from physical resources, the kernel has to entail functionality to support the abstraction.</p>
-<p>Как дальнейшее следствие абстрагирования от физических ресурсов, кернел должен включать функциональность для поддержки этой абстракции.</p>
-<p>For example, for swapping memory pages to disk, the kernel has to depend on an in-kernel disk driver.</p>
-<p>Например, для выгрузки страниц памяти на диск кернел должен зависеть от внутрикернелового дискового драйвера.</p>
-<p>For each application, whether or not it ever touches the disk, the in-kernel disk driver is part of its trusted computing base.</p>
-<p>Для каждого приложения, касается ли оно когда-либо диска или нет, внутрикернеловый дисковый драйвер является частью его доверенной вычислительной базы. Пояснение: доверенная вычислительная база (TCB) — совокупность компонентов, от корректности которых зависит безопасность приложения.</p>
-<p>PD sessions and balances</p>
-<p>PD-сессии и балансы</p>
-<p>Genode does not abstract from physical resources.</p>
-<p>Genode не абстрагируется от физических ресурсов.</p>
-<p>Instead, it solely arbitrates the access to such resources and provides means to delegate the authority over resources between components.</p>
-<p>Вместо этого он лишь арбитрирует доступ к таким ресурсам и предоставляет средства делегирования полномочий над ресурсами между компонентами. Пояснение: арбитрирует — разрешает доступ как арбитр, по правилам.</p>
-<p>Low-level physical resources are represented as services provided by the core component at the root of the component tree.</p>
-<p>Низкоуровневые физические ресурсы представлены как сервисы, предоставляемые компонентом core в корне дерева компонентов.</p>
-<p>The core component is described in detail in Section Core - the root of the component tree.</p>
-<p>Компонент core подробно описан в разделе Core — корень дерева компонентов.</p>
-<p>The following description focuses on memory as the most prominent low-level resource managed by the operating system.</p>
-<p>Следующее описание сосредоточено на памяти как наиболее заметном низкоуровневом ресурсе, управляемом операционной системой.</p>
-<p>Processing time is subject to the kernel's scheduling policy whereas the management of the higher-level resources such as disk space is left to the respective servers that provide those resources.</p>
-<p>Время обработки подчинено политике планирования кернела, тогда как управление ресурсами более высокого уровня, такими как дисковое пространство, оставлено соответствующим серверам, которые предоставляют эти ресурсы.</p>
-<p>Physical memory is handed out and accounted by the PD service of core.</p>
-<p>Физическая память выдаётся и учитывается PD-сервисом core.</p>
-<p>The best way to describe the idea is to draw an analogy between the PD service and a bank.</p>
-<p>Лучший способ описать идею — провести аналогию между PD-сервисом и банком.</p>
-<p>Each PD session corresponds to a bank account.</p>
-<p>Каждая PD-сессия соответствует банковскому счёту.</p>
-<p>Initially, when opening a new account, there is no balance.</p>
-<p>Изначально, при открытии нового счёта, баланса нет.</p>
-<p>However, by having the authority over an existing bank account with a balance, one can transfer funds from the existing account to the new account.</p>
-<p>Однако, имея полномочия над существующим банковским счётом с балансом, можно перевести средства с существующего счёта на новый счёт.</p>
-<p>Naturally, such a transaction will decrease the balance of the originating account.</p>
-<p>Естественно, такая транзакция уменьшит баланс счёта-источника.</p>
-<p>Internally at the bank, the transfer does not involve any physical bank notes.</p>
-<p>Внутри банка перевод не задействует никаких физических банкнот.</p>
-<p>The transaction is merely a change of balances of both bank accounts involved.</p>
-<p>Транзакция — это просто изменение балансов обоих задействованных банковских счетов.</p>
-<p>A bank customer with the authority over a given bank account can use the value stored on the bank account to purchase physical goods while withdrawing the costs from the account.</p>
-<p>Клиент банка с полномочиями над данным банковским счётом может использовать хранящуюся на счёте стоимость для покупки физических товаров, снимая расходы со счёта.</p>
-<p>Such a withdrawal will naturally decrease the balance on the account.</p>
-<p>Такое снятие естественно уменьшит баланс на счёте.</p>
-<p>If the account is depleted, the bank denies the purchase attempt.</p>
-<p>Если счёт исчерпан, банк отклоняет попытку покупки.</p>
-<p>Analogously to purchasing physical goods by withdrawing balances from a bank account, physical memory can be allocated from a PD session.</p>
-<p>Аналогично покупке физических товаров путём снятия средств с банковского счёта, физическую память можно выделять из PD-сессии.</p>
-<p>The balance of the PD session is the PD session's quota.</p>
-<p>Баланс PD-сессии — это квота PD-сессии.</p>
-<p>A piece of allocated physical memory is represented by a so-called dataspace (see Section Dataspaces for more details).</p>
-<p>Кусок выделенной физической памяти представлен так называемым датаспейсом (подробности смотрите в разделе Датаспейсы). Пояснение: датаспейс (dataspace) — объект Genode, представляющий область памяти; имя термина сохранено транслитерацией.</p>
-<p>A RAM dataspace is a container of physical memory that can be used for storing data.</p>
-<p>RAM-датаспейс — это контейнер физической памяти, который можно использовать для хранения данных. Пояснение: RAM — оперативная память.</p>
-<p>Subdivision of budgets</p>
-<p>Подразделение бюджетов</p>
-<p>Similar to a person with a bank account, each component of a Genode system has a session at core's PD service.</p>
-<p>Подобно человеку с банковским счётом, каждый компонент системы Genode имеет сессию в PD-сервисе core.</p>
-<p>At boot time, the core component creates an initial PD session with the balance set to the amount of available physical memory.</p>
-<p>Во время загрузки компонент core создаёт начальную PD-сессию с балансом, равным объёму доступной физической памяти.</p>
-<p>This PD session is designated for the init component, which is the first and only child of core.</p>
-<p>Эта PD-сессия предназначена для компонента init, который является первым и единственным дочерним компонентом core.</p>
-<p>On request by init, core delegates the capability for this initial PD session to the init component.</p>
-<p>По запросу init core делегирует капабилити на эту начальную PD-сессию компоненту init.</p>
-<p>For each child component spawned by the init component, init creates a new PD session at core.</p>
-<p>Для каждого дочернего компонента, порождённого компонентом init, init создаёт новую PD-сессию в core.</p>
-<p>Figure 1 exemplifies this step for one child.</p>
-<p>Рисунок 1 показывает этот шаг на примере одного дочернего компонента.</p>
-<p>As the result from the session creation, it obtains the capability for the new PD session.</p>
-<p>В результате создания сессии он получает капабилити на новую PD-сессию.</p>
-<p>Because it has the authority over both its own and the child's designated PD session, it can transfer a certain amount of RAM quota from its own account to the child's account by invoking its own PD-session capability and specifying the beneficiary's PD-session capability as argument.</p>
-<p>Поскольку у него есть полномочия и над своей собственной, и над предназначенной для дочернего компонента PD-сессией, он может перевести определённое количество квоты RAM со своего счёта на счёт дочернего компонента, вызвав капабилити своей PD-сессии и указав капабилити PD-сессии получателя в качестве аргумента. Пояснение: получатель (beneficiary) — сторона, в пользу которой выполняется перевод.</p>
-<p>Core responds to the request by atomically adjusting the quotas of both PD sessions by the specified amount.</p>
-<p>Core отвечает на запрос, атомарно корректируя квоты обеих PD-сессий на указанную величину. Пояснение: атомарно — единой неделимой операцией: обе квоты меняются вместе, промежуточное состояние недоступно.</p>
-<p>In the case of init, the amount depends on init's configuration.</p>
-<p>В случае init величина зависит от конфигурации init.</p>
-<p>Thereby, init explicitly splits its own RAM budget among its child components.</p>
-<p>Тем самым init явно распределяет свой собственный бюджет RAM между своими дочерними компонентами.</p>
-<p>Each child created by init can obtain the capability for its own PD session from init via the parent interface and thereby gains the authority over the memory budget that was assigned to it.</p>
-<p>Каждый дочерний компонент, созданный init, может получить капабилити на свою собственную PD-сессию от init через родительский интерфейс и тем самым обретает полномочия над бюджетом памяти, который был ему назначен.</p>
-<p>Note however, that no child has the authority over init's PD session nor the PD sessions of any siblings.</p>
-<p>Однако заметьте: ни один дочерний компонент не имеет полномочий над PD-сессией init, ни над PD-сессиями каких-либо сиблингов. Пояснение: сиблинги — компоненты с общим родителем, «братья и сёстры» в дереве.</p>
-<p>The mechanism for distributing a given budget among multiple children works recursively.</p>
-<p>Механизм распределения данного бюджета между несколькими дочерними компонентами работает рекурсивно.</p>
-<p>The children of init can follow the same procedure to further subdivide their budgets for spawning grandchildren.</p>
-<p>Дочерние компоненты init могут следовать той же процедуре, чтобы далее подразделять свои бюджеты для порождения внуков.</p>
-<p>Protection against resource stealing</p>
-<p>Защита от кражи ресурсов</p>
-<p>A parent that created a child subsystem out of its own memory resources, expects to regain the spent resources when destructing the subsystem.</p>
-<p>Родитель, создавший дочернюю подсистему из своих собственных ресурсов памяти, ожидает вернуть потраченные ресурсы при уничтожении подсистемы.</p>
-<p>For this reason, it must not be possible for a child to transfer funds to another branch of the component tree without the consent of the parent.</p>
-<p>По этой причине у дочернего компонента не должно быть возможности перевести средства в другую ветвь дерева компонентов без согласия родителя.</p>
-<p>Figure 2 illustrates an example scenario that violates this expectation.</p>
-<p>Рисунок 2 иллюстрирует пример сценария, который нарушает это ожидание.</p>
-<p>The client and server components conspire to steal memory from the child.</p>
-<p>Клиентский и серверный компоненты сговариваются украсть память у дочернего компонента.</p>
-<p>The client was created by the child and received a portion of the child's memory budget.</p>
-<p>Клиент был создан дочерним компонентом и получил часть его бюджета памяти.</p>
-<p>The client requested a session for a service that was eventually routed to the server.</p>
-<p>Клиент запросил сессию сервиса, которая в итоге была маршрутизирована к серверу.</p>
-<p>The client-server relationship allows the client to delegate capabilities to the server.</p>
-<p>Клиент-серверное отношение позволяет клиенту делегировать капабилити серверу.</p>
-<p>Therefore, it is able to delegate its own PD session capability to the server.</p>
-<p>Поэтому он способен делегировать капабилити своей PD-сессии серверу.</p>
-<p>The server, now in possession of the client's and its own PD session capabilities, can transfer memory from the client's to its own PD session.</p>
-<p>Сервер, теперь владеющий капабилити PD-сессии клиента и своей собственной PD-сессии, может перевести память из PD-сессии клиента в свою собственную PD-сессию.</p>
-<p>After this transaction, the child has no way to regain its memory resources because it has no authority over the server's PD session.</p>
-<p>После этой транзакции у дочернего компонента нет способа вернуть свои ресурсы памяти, потому что у него нет полномочий над PD-сессией сервера.</p>
-<p>To prevent such resource-stealing scenarios, Genode restricts the quota transfer between arbitrary PD sessions.</p>
-<p>Чтобы предотвратить такие сценарии кражи ресурсов, Genode ограничивает перевод квот между произвольными PD-сессиями.</p>
-<p>Each PD session must have a reference PD session, which can be defined only once.</p>
-<p>Каждая PD-сессия должна иметь эталонную PD-сессию, которая может быть задана только один раз. Пояснение: эталонная (reference) PD-сессия — единственный разрешённый контрагент для переводов квоты данной сессии.</p>
-<p>Transfers are permitted only between a PD session and its reference PD session.</p>
-<p>Переводы разрешены только между PD-сессией и её эталонной PD-сессией.</p>
-<p>When creating the PD session of a child component, the parent registers its own PD session as the child's reference PD session.</p>
-<p>При создании PD-сессии дочернего компонента родитель регистрирует свою собственную PD-сессию как эталонную PD-сессию дочернего компонента.</p>
-<p>This way, the parent becomes able to transfer budgets between its own and the child's PD session.</p>
-<p>Таким образом родитель получает возможность переводить бюджеты между своей собственной PD-сессией и PD-сессией дочернего компонента.</p>
-<p>PD session destruction</p>
-<p>Уничтожение PD-сессии</p>
-<p>When a PD session is closed, core destroys all dataspaces that were allocated from the PD session and transfers the PD session's final budget to the corresponding reference PD session.</p>
-<p>Когда PD-сессия закрывается, core уничтожает все датаспейсы, которые были выделены из этой PD-сессии, и переводит её итоговый бюджет в соответствующую эталонную PD-сессию.</p>
-<p>Trading memory between clients and servers</p>
-<p>Торговля памятью между клиентами и серверами</p>
-<p>An initial assignment of memory to a child is not always practical because the memory demand of a given component may be unknown at its construction time.</p>
-<p>Начальное назначение памяти дочернему компоненту не всегда практично, потому что потребность данного компонента в памяти может быть неизвестна в момент его создания.</p>
-<p>For example, the memory needed by a GUI server over its lifetime is not known a priori but depends on the number of its clients, the number of windows on screen, or the amount of pixels that must be held at the server.</p>
-<p>Например, память, нужная GUI-серверу за его время жизни, заранее не известна, а зависит от числа его клиентов, числа окон на экране или количества пикселей, которые должны храниться на сервере. Пояснение: априори — заранее, до опыта.</p>
-<p>In many cases, the memory usage of a server depends on the behavior of its clients.</p>
-<p>Во многих случаях использование памяти сервером зависит от поведения его клиентов.</p>
-<p>In traditional operating systems, system services like a GUI server would allocate memory on behalf of its clients.</p>
-<p>В традиционных операционных системах системные сервисы вроде GUI-сервера выделяли бы память от имени своих клиентов.</p>
-<p>Even though the allocation was induced by a client, the server performs the allocation.</p>
-<p>Хотя выделение было вызвано клиентом, выделение выполняет сервер.</p>
-<p>The OS kernel remains unaware of the fact that the server solely needs the allocated memory for serving its client.</p>
-<p>Кернел ОС остаётся не в курсе того, что серверу выделенная память нужна лишь для обслуживания его клиента.</p>
-<p>In the presence of a misbehaving client that issues an infinite amount of requests to the server where each request triggers a server-side allocation (for example the creation of a new window), the kernel will observe the server as a resource hog.</p>
-<p>При наличии ведущего себя неправильно клиента, который выдаёт серверу бесконечное количество запросов, где каждый запрос вызывает выделение на стороне сервера (например, создание нового окна), кернел будет видеть в сервере пожирателя ресурсов. Пояснение: пожиратель ресурсов (resource hog) — компонент, потребляющий непропорционально много ресурсов.</p>
-<p>Under resource pressure, it will likely select the server to be punished.</p>
-<p>В условиях нехватки ресурсов он, вероятно, выберет сервер для наказания.</p>
-<p>Each server that performs allocations on behalf of its clients is prone to this kind of attack.</p>
-<p>Каждый сервер, выполняющий выделения от имени своих клиентов, подвержен такому роду атак.</p>
-<p>Genode solves this problem by letting clients pay for server-side allocations.</p>
-<p>Genode решает эту проблему тем, что клиенты платят за выделения на стороне сервера.</p>
-<p>Client and server may be arbitrary nodes in the component tree.</p>
-<p>Клиент и сервер могут быть произвольными узлами дерева компонентов.</p>
-<p>Session quotas</p>
-<p>Квоты сессий</p>
-<p>As described in the previous section, at the creation time of a child, the parent assigns a part of its own memory quota to the new child.</p>
-<p>Как описано в предыдущем разделе, в момент создания дочернего компонента родитель назначает часть своей квоты памяти новому дочернему компоненту.</p>
-<p>Since the parent retains the PD-session capabilities of all its children, it can issue further quota transfers back and forth between the children's PD sessions and its own PD session, which represents the reference account for all children.</p>
-<p>Поскольку родитель сохраняет капабилити PD-сессий всех своих дочерних компонентов, он может выполнять дальнейшие переводы квоты туда и обратно между PD-сессиями дочерних компонентов и своей собственной PD-сессией, которая представляет эталонный счёт для всех дочерних компонентов.</p>
-<p>When a child requests a session at the parent interface, it can attach a fraction of its quota to the new session by specifying an amount of memory to be donated to the server as a session argument.</p>
-<p>Когда дочерний компонент запрашивает сессию на родительском интерфейсе, он может приложить долю своей квоты к новой сессии, указав в качестве аргумента сессии количество памяти, подлежащее пожертвованию серверу. Пояснение: пожертвование (donation) — передача квоты серверу на время жизни сессии; при закрытии она возвращается.</p>
-<p>This amount is called session quota.</p>
-<p>Это количество называется квотой сессии.</p>
-<p>The session quota can be used by the server during the lifetime of the session.</p>
-<p>Квота сессии может использоваться сервером в течение времени жизни сессии.</p>
-<p>It is returned to the client when the session is closed.</p>
-<p>Она возвращается клиенту при закрытии сессии.</p>
-<p>When receiving a session request, the parent has to distinguish three different cases depending on its session-routing decision as described in Section Services and sessions.</p>
-<p>При получении запроса сессии родитель должен различать три разных случая в зависимости от своего решения о маршрутизации сессии, как описано в разделе Сервисы и сессии.</p>
-<p>Parent provides the service<br>Родитель предоставляет сервис</p>
-<p>If the parent provides the requested service by itself, it first checks whether the session quota meets its need for providing the service.</p>
-<p>Если родитель предоставляет запрошенный сервис сам, он сначала проверяет, удовлетворяет ли квота сессии его потребности в предоставлении сервиса.</p>
-<p>If so, it transfers the session quota from the requesting child's PD session to its own PD session.</p>
-<p>Если да, он переводит квоту сессии из PD-сессии запрашивающего дочернего компонента в свою собственную PD-сессию.</p>
-<p>This step may fail if the child offered a session quota larger than the available quota in the child's PD session.</p>
-<p>Этот шаг может не удаться, если дочерний компонент предложил квоту сессии больше, чем доступная квота в его PD-сессии.</p>
-<p>Server is another child<br>Сервер — другой дочерний компонент</p>
-<p>If the parent decides to route the session request to another child, it transfers the session quota from the client's PD session to the server's PD session.</p>
-<p>Если родитель решает маршрутизировать запрос сессии к другому дочернему компоненту, он переводит квоту сессии из PD-сессии клиента в PD-сессию сервера.</p>
-<p>Because the PD sessions are not related to each other as both have the parent's PD session as reference account, this transfer from the client to the server consists of two steps.</p>
-<p>Поскольку эти PD-сессии не связаны друг с другом, так как обе имеют PD-сессию родителя в качестве эталонного счёта, этот перевод от клиента к серверу состоит из двух шагов.</p>
-<p>First, the parent transfers the session quota to its own PD session.</p>
-<p>Сначала родитель переводит квоту сессии в свою собственную PD-сессию.</p>
-<p>If this step succeeded, it transfers the session quota from its own PD session to the server's PD session.</p>
-<p>Если этот шаг удался, он переводит квоту сессии из своей собственной PD-сессии в PD-сессию сервера.</p>
-<p>The parent keeps track of the session quota for each session so that the quota transfers can be reverted later when closing the session.</p>
-<p>Родитель отслеживает квоту сессии для каждой сессии, чтобы переводы квоты можно было позже обратить при закрытии сессии.</p>
-<p>Not before the transfer of the session quota to the server's PD session succeeded, the parent issues the actual session request at the server's root interface along with the information about the transferred session quota.</p>
-<p>Только после того как перевод квоты сессии в PD-сессию сервера удался, родитель выдаёт собственно запрос сессии на корневом интерфейсе сервера вместе с информацией о переведённой квоте сессии. Пояснение: оборот «not before» означает «не раньше, чем»: запрос идёт только после успешного перевода.</p>
-<p>Forward to grandparent<br>Пересылка прародителю</p>
-<p>The parent may decide to forward the session request to its own parent.</p>
-<p>Родитель может решить переслать запрос сессии своему собственному родителю.</p>
-<p>In this case, the parent requests a session on behalf of its child.</p>
-<p>В этом случае родитель запрашивает сессию от имени своего дочернего компонента.</p>
-<p>The grandparent neither knows nor cares about the actual origin of the request and will simply decrease the memory quota of the parent.</p>
-<p>Прародитель не знает и не заботится о фактическом источнике запроса и просто уменьшит квоту памяти родителя.</p>
-<p>For this reason, the parent transfers the session quota from the requesting child to its own PD session before issuing the session request at the grandparent.</p>
-<p>По этой причине родитель переводит квоту сессии от запрашивающего дочернего компонента в свою собственную PD-сессию, прежде чем выдать запрос сессии прародителю.</p>
-<p>Quota transfers may fail if there is not enough budget on the originating account.</p>
-<p>Переводы квоты могут не удаться, если на счёте-источнике недостаточно бюджета.</p>
-<p>In this case, the parent aborts the session creation and reflects the lack of resources as an error to the originator of the session request.</p>
-<p>В этом случае родитель прерывает создание сессии и отражает нехватку ресурсов как ошибку инициатору запроса сессии.</p>
-<p>This procedure works recursively.</p>
-<p>Эта процедура работает рекурсивно.</p>
-<p>Once the server receives the session request along with the information about the provided session quota, it can use this information to decide whether or not to provide the session under these resource conditions.</p>
-<p>Как только сервер получает запрос сессии вместе с информацией о предоставленной квоте сессии, он может использовать эту информацию, чтобы решить, предоставлять ли сессию при таких ресурсных условиях.</p>
-<p>It can also use the information to tailor the quality of the service according to the provided session quota.</p>
-<p>Он также может использовать эту информацию, чтобы подстроить качество сервиса под предоставленную квоту сессии.</p>
-<p>For example, a larger session quota might enable the server to use larger caches or communication buffers for the client's session.</p>
-<p>Например, большая квота сессии может позволить серверу использовать большие кэши или коммуникационные буферы для сессии клиента.</p>
-<p>Session upgrades</p>
-<p>Апгрейды сессий</p>
-<p>During the lifetime of a session, the initial session quota may turn out to be too scarce.</p>
-<p>В течение времени жизни сессии начальная квота сессии может оказаться слишком скудной.</p>
-<p>Usually, the server returns such a scarcity condition as an error of operations that imply server-side allocations.</p>
-<p>Обычно сервер возвращает такое состояние нехватки как ошибку операций, которые подразумевают выделения на стороне сервера.</p>
-<p>The client may handle such a condition by upgrading the session quota of an existing session by issuing an upgrade request to its parent along with the targeted session capability and the additional session quota.</p>
-<p>Клиент может обработать такое состояние, увеличив квоту сессии существующей сессии: для этого он выдаёт своему родителю запрос апгрейда вместе с капабилити целевой сессии и дополнительной квотой сессии. Пояснение: апгрейд (upgrade) — увеличение квоты уже действующей сессии.</p>
-<p>The upgrade works analogously to the session creation.</p>
-<p>Апгрейд работает аналогично созданию сессии.</p>
-<p>The server will receive the information about the upgrade via the root interface of the service.</p>
-<p>Сервер получит информацию об апгрейде через корневой интерфейс сервиса.</p>
-<p>Closing sessions</p>
-<p>Закрытие сессий</p>
-<p>If a child issues a session-close request to its parent, the parent determines the corresponding server, which, depending on the route of the original session request, may be locally implemented, provided by another child, or provided by the grandparent.</p>
-<p>Если дочерний компонент выдаёт своему родителю запрос закрытия сессии, родитель определяет соответствующий сервер, который, в зависимости от маршрута исходного запроса сессии, может быть реализован локально, предоставлен другим дочерним компонентом или предоставлен прародителем.</p>
-<p>Once the server receives the session-close request, it is responsible for releasing all resources that were allocated from the session quota.</p>
-<p>Как только сервер получает запрос закрытия сессии, он отвечает за освобождение всех ресурсов, которые были выделены из квоты сессии.</p>
-<p>The release of resources should revert all allocations the server has performed on behalf its client.</p>
-<p>Освобождение ресурсов должно обратить все выделения, которые сервер выполнил от имени своего клиента.</p>
-<p>Stressing the analogy with the bank account, the server has to sell the physical goods (i.e., RAM dataspaces) it purchased from the client's session quota to restore the balance on its PD session.</p>
-<p>Продолжая аналогию с банковским счётом: сервер должен продать физические товары (то есть RAM-датаспейсы), которые он купил на квоту сессии клиента, чтобы восстановить баланс своей PD-сессии.</p>
-<p>After the server has reverted all session-specific allocations, the server's PD session is expected to have at least as much available budget as the session quota of the to-be-closed session.</p>
-<p>После того как сервер обратил все выделения, специфичные для сессии, ожидается, что на PD-сессии сервера доступно бюджета не меньше, чем квота сессии, подлежащей закрытию.</p>
-<p>As a result, the session quota can be transferred back to the client.</p>
-<p>В результате квота сессии может быть переведена обратно клиенту.</p>
-<p>However, a misbehaving server may fail to release those resources by malice or because of a bug.</p>
-<p>Однако ведущий себя неправильно сервер может не освободить эти ресурсы злонамеренно или из-за ошибки.</p>
-<p>For example, the server may be unable to free a dataspace because it mistakenly used the dataspace for another client's data.</p>
-<p>Например, сервер может быть не в состоянии освободить датаспейс, потому что по ошибке использовал этот датаспейс для данных другого клиента.</p>
-<p>Another example would be a memory leak in the server.</p>
-<p>Другим примером была бы утечка памяти в сервере.</p>
-<p>Such misbehavior is detected on the attempt to withdraw the session quota from the server's PD session.</p>
-<p>Такое неправильное поведение обнаруживается при попытке снять квоту сессии с PD-сессии сервера.</p>
-<p>If the server's available RAM quota after closing a session remains lower than the session quota, the server apparently peculated memory.</p>
-<p>Если доступная квота RAM сервера после закрытия сессии остаётся меньше квоты сессии, сервер, по-видимому, присвоил память. Пояснение: peculate — растратить или присвоить чужие средства; здесь сервер удержал память, оплаченную квотой клиента.</p>
-<p>If the misbehaving server was locally provided by the parent, it has the full authority to not hand back the session quota to its child.</p>
-<p>Если ведущий себя неправильно сервер был предоставлен локально самим родителем, у родителя есть все полномочия не возвращать квоту сессии своему дочернему компоненту.</p>
-<p>If the misbehaving service was provided by the grandparent, the parent (and its whole subsystem) has to subordinate.</p>
-<p>Если ведущий себя неправильно сервис был предоставлен прародителем, родитель (и вся его подсистема) должен подчиниться.</p>
-<p>If, however, the server was provided by another child and the child refuses to release resources, the parent's attempt to withdraw the session quota from the server's PD session will fail.</p>
-<p>Если же сервер был предоставлен другим дочерним компонентом и тот отказывается освободить ресурсы, попытка родителя снять квоту сессии с PD-сессии сервера не удастся.</p>
-<p>It is up to the policy of the parent to handle such a failure either by punishing the server (e.g., killing the component) or by granting more of its own quota.</p>
-<p>Обработка такого сбоя зависит от политики родителя: либо наказать сервер (например, убить компонент), либо выделить больше собственной квоты.</p>
-<p>Generally, misbehavior is against the server's own interests.</p>
-<p>В целом неправильное поведение противоречит собственным интересам сервера.</p>
-<p>A server's best interest is to obey the parent's close request to avoid intervention.</p>
-<p>В лучших интересах сервера — подчиниться запросу закрытия от родителя, чтобы избежать вмешательства.</p>
-<p>Component-local heap partitioning</p>
-<p>Разбиение локальной кучи компонента на разделы</p>
-<p>Components that perform memory allocations on behalf of untrusted parties must take special precautions for the component-local memory management.</p>
-<p>Компоненты, выполняющие выделения памяти от имени недоверенных сторон, должны принимать особые меры предосторожности в локальном управлении памятью компонента.</p>
-<p>There are two prominent examples for such components.</p>
-<p>Есть два ярких примера таких компонентов.</p>
-<p>As discussed in Section Trading memory between clients and servers, a server may be used by multiple clients that must not interfere with each other.</p>
-<p>Как обсуждалось в разделе Торговля памятью между клиентами и серверами, сервер может использоваться несколькими клиентами, которые не должны мешать друг другу.</p>
-<p>Therefore, server-side memory allocations on behalf of a particular client must strictly be accounted to the client's session quota.</p>
-<p>Поэтому выделения памяти на стороне сервера от имени конкретного клиента должны строго учитываться по квоте сессии этого клиента.</p>
-<p>Second, a parent with multiple children may need to allocate memory to perform the book keeping for the individual children, for example, maintaining the information about their open sessions and their session quotas.</p>
-<p>Второе: родителю с несколькими дочерними компонентами может понадобиться выделять память для ведения учёта по отдельным дочерним компонентам, например для хранения информации об их открытых сессиях и их квотах сессий.</p>
-<p>The parent should account those child-specific allocations to the respective children.</p>
-<p>Родителю следует учитывать эти специфичные для дочерних компонентов выделения за соответствующими дочерними компонентами.</p>
-<p>In both cases, it is not sufficient to merely keep track of the amount of memory consumed on behalf of each untrusted party but the actual allocations must be performed on independent backing stores.</p>
-<p>В обоих случаях недостаточно просто отслеживать количество памяти, потреблённое от имени каждой недоверенной стороны: фактические выделения должны выполняться на независимых опорных хранилищах. Пояснение: опорное хранилище (backing store) — физическая память, датаспейсы, на которых фактически размещаются данные кучи.</p>
-<p>Figure 3 shows a scenario where a server performs anonymous memory allocations on behalf of two session.</p>
-<p>Рисунок 3 показывает сценарий, где сервер выполняет выделения анонимной памяти от имени двух сессий. Пояснение: в оригинале опечатка «two session», имеется в виду «two sessions» — двух сессий.</p>
-<p>The memory is allocated from the server's heap.</p>
-<p>Память выделяется из кучи сервера.</p>
-<p>Whereas allocations from the heap are of byte granularity, the heap's backing store consists of several dataspaces.</p>
-<p>Тогда как выделения из кучи имеют байтовую гранулярность, опорное хранилище кучи состоит из нескольких датаспейсов. Пояснение: гранулярность — размер порции, с которой выполняется выделение.</p>
-<p>Those dataspaces are allocated from the server's PD session as needed but at a much larger granularity.</p>
-<p>Эти датаспейсы выделяются из PD-сессии сервера по мере надобности, но с намного большей гранулярностью.</p>
-<p>As depicted in the figure, allocations from both sessions end up in the same dataspaces.</p>
-<p>Как изображено на рисунке, выделения из обеих сессий оказываются в одних и тех же датаспейсах.</p>
-<p>This becomes a problem once one session is closed.</p>
-<p>Это становится проблемой, как только одна из сессий закрывается.</p>
-<p>As described in the previous section, the server's parent expects the server to release all resources that were allocated from the corresponding session quota.</p>
-<p>Как описано в предыдущем разделе, родитель сервера ожидает, что сервер освободит все ресурсы, которые были выделены из соответствующей квоты сессии.</p>
-<p>However, even if the server reverts all heap allocations that belong to the to-be-closed session, the server could still not release the underlying backing store because all dataspaces are still occupied with memory objects of another session.</p>
-<p>Однако, даже если сервер обратит все выделения кучи, принадлежащие подлежащей закрытию сессии, сервер всё равно не сможет освободить лежащее в основе опорное хранилище, потому что все датаспейсы ещё заняты объектами памяти другой сессии.</p>
-<p>Therefore, the server becomes unable to comply with the parent's expectation.</p>
-<p>Поэтому сервер оказывается не способен выполнить ожидание родителя.</p>
-<p>The solution of this problem is illustrated in Figure 4.</p>
-<p>Решение этой проблемы проиллюстрировано на рисунке 4.</p>
-<p>For each session, the server maintains a separate heap partition.</p>
-<p>Для каждой сессии сервер поддерживает отдельный раздел кучи.</p>
-<p>Each memory allocation on behalf of a client is performed from the session-specific heap partition rather than from a global heap.</p>
-<p>Каждое выделение памяти от имени клиента выполняется из специфичного для сессии раздела кучи, а не из глобальной кучи.</p>
-<p>This way, memory objects of different sessions populate disjoint dataspaces.</p>
-<p>Таким образом объекты памяти разных сессий заполняют непересекающиеся датаспейсы.</p>
-<p>When closing a session, the server reverts all memory allocations from the session's heap.</p>
-<p>При закрытии сессии сервер обращает все выделения памяти из кучи этой сессии.</p>
-<p>After freeing the session's memory objects, the heap partition becomes empty.</p>
-<p>После освобождения объектов памяти сессии раздел кучи становится пустым.</p>
-<p>So it can be destroyed.</p>
-<p>Так что его можно уничтожить.</p>
-<p>By destroying the heap partition, the underlying dataspaces that were used as the backing store can be properly released.</p>
-<p>Уничтожая раздел кучи, можно как следует освободить лежащие в основе датаспейсы, которые использовались как опорное хранилище.</p>
-<p>Dynamic resource balancing</p>
-<p>Динамическая балансировка ресурсов</p>
-<p>As described in Section Resource assignment, parent components explicitly assign physical resource budgets to their children.</p>
-<p>Как описано в разделе Назначение ресурсов, родительские компоненты явно назначают бюджеты физических ресурсов своим дочерним компонентам.</p>
-<p>Once assigned, the budget is at the disposal of the respective child subsystem until the subsystem gets destroyed by the parent.</p>
-<p>После назначения бюджет находится в распоряжении соответствующей дочерней подсистемы, пока подсистема не будет уничтожена родителем.</p>
-<p>However, not all components have well-defined resource demands.</p>
-<p>Однако не у всех компонентов есть чётко определённые потребности в ресурсах.</p>
-<p>For example, a block cache should utilize as much memory as possible unless the memory is needed by another component.</p>
-<p>Например, блочный кэш должен использовать как можно больше памяти, пока эта память не нужна другому компоненту. Пояснение: блочный кэш — кэш дисковых блоков, хранящийся в памяти.</p>
-<p>The assignment of fixed amount of memory to such a block cache cannot accommodate changes of workloads over the potentially long lifetime of the component.</p>
-<p>Назначение фиксированного количества памяти такому блочному кэшу не может учесть изменения нагрузок на протяжении потенциально долгого времени жизни компонента.</p>
-<p>If dimensioned too small, there may be a lot of slack memory remaining unutilized.</p>
-<p>Если задать слишком малый размер, много избыточной памяти может остаться неиспользованной. Пояснение: slack — простаивающий избыток памяти у других компонентов.</p>
-<p>If dimensioned too large, the block cache would prevent other and possibly more important components to use the memory.</p>
-<p>Если задать слишком большой размер, блочный кэш мешал бы другим и, возможно, более важным компонентам использовать память.</p>
-<p>A better alternative is to enable a component to adapt its resource use to the resource constraints of its parent.</p>
-<p>Лучшая альтернатива — позволить компоненту приспосабливать своё использование ресурсов к ресурсным ограничениям его родителя.</p>
-<p>The parent interface supports this alternative with a protocol for the dynamic balancing of resources.</p>
-<p>Родительский интерфейс поддерживает эту альтернативу протоколом динамической балансировки ресурсов.</p>
-<p>The resource-balancing protocol uses a combination of synchronous remote procedure calls and asynchronous notifications.</p>
-<p>Протокол балансировки ресурсов использует сочетание синхронных удалённых вызовов процедур и асинхронных уведомлений.</p>
-<p>Both mechanisms are described in Section Inter-component communication.</p>
-<p>Оба механизма описаны в разделе Межкомпонентное взаимодействие.</p>
-<p>The child uses remote procedure calls to talk to its parent whereas the parent uses asynchronous notifications to signal state changes to the child.</p>
-<p>Дочерний компонент использует удалённые вызовы процедур, чтобы говорить со своим родителем, тогда как родитель использует асинхронные уведомления, чтобы сигнализировать дочернему компоненту об изменениях состояния.</p>
-<p>The protocol consists of two parts, which are complementary.</p>
-<p>Протокол состоит из двух частей, которые дополняют друг друга.</p>
-<p>Resource requests</p>
-<p>Запросы ресурсов</p>
-<p>By issuing a resource request to its parent, a child applies for an upgrade of its resources.</p>
-<p>Выдавая своему родителю запрос ресурсов, дочерний компонент подаёт заявку на увеличение своих ресурсов.</p>
-<p>The request takes the amount of desired resources as argument.</p>
-<p>Запрос принимает количество желаемых ресурсов в качестве аргумента.</p>
-<p>A child would issue such a request if it detects scarceness of resources.</p>
-<p>Дочерний компонент выдал бы такой запрос, если обнаруживает нехватку ресурсов.</p>
-<p>A resource request returns immediately regardless of whether additional resources have been granted or not.</p>
-<p>Запрос ресурсов возвращается немедленно, независимо от того, были дополнительные ресурсы выделены или нет.</p>
-<p>The child may proceed working under the low resource conditions or it may block and wait for a resource-available signal from its parent.</p>
-<p>Дочерний компонент может продолжить работу в условиях нехватки ресурсов, а может заблокироваться и ждать сигнала о доступности ресурсов от своего родителя.</p>
-<p>The parent may respond to this request in different ways.</p>
-<p>Родитель может ответить на этот запрос по-разному.</p>
-<p>It may just ignore the request, possibly stalling the child.</p>
-<p>Он может просто проигнорировать запрос, возможно застопорив дочерний компонент.</p>
-<p>Alternatively, it may immediately transfer additional quota to the child's PD session.</p>
-<p>Либо он может немедленно перевести дополнительную квоту в PD-сессию дочернего компонента.</p>
-<p>Or it may take further actions to free up resources to accommodate the child.</p>
-<p>Или он может предпринять дальнейшие действия, чтобы освободить ресурсы для удовлетворения дочернего компонента.</p>
-<p>Those actions may involve long-taking operations such as the destruction of subsystems or the further propagation of resource request towards the root of the component tree.</p>
-<p>Эти действия могут включать длительные операции, такие как уничтожение подсистем или дальнейшее распространение запроса ресурсов к корню дерева компонентов.</p>
-<p>Once the parent has freed up enough resources to accommodate the child's request, it transfers the new resources to the child's PD session and notifies the child by sending a resource-available signal.</p>
-<p>Как только родитель освободил достаточно ресурсов для удовлетворения запроса дочернего компонента, он переводит новые ресурсы в PD-сессию дочернего компонента и уведомляет его, посылая сигнал о доступности ресурсов.</p>
-<p>Yield requests</p>
-<p>Запросы уступки</p>
-<p>The second part of the protocol enables the parent to express its wish for regaining resources.</p>
-<p>Вторая часть протокола позволяет родителю выразить своё желание вернуть ресурсы.</p>
-<p>The parent notifies the child about this condition by sending a yield signal to the child.</p>
-<p>Родитель уведомляет дочерний компонент об этом состоянии, посылая ему сигнал уступки. Пояснение: yield — уступка: добровольный возврат ресурсов родителю по его просьбе.</p>
-<p>On the reception of such a signal, the child picks up the so-called yield request at the parent using a remote procedure call.</p>
-<p>При получении такого сигнала дочерний компонент забирает так называемый запрос уступки у родителя с помощью удалённого вызова процедур.</p>
-<p>The yield request contains the amount of resources the parent wishes to regain.</p>
-<p>Запрос уступки содержит количество ресурсов, которое родитель желает вернуть.</p>
-<p>It is up to the child to comply with a yield request or not.</p>
-<p>Дочерний компонент сам решает, выполнять запрос уступки или нет.</p>
-<p>Some subsystems have meaningful ways to respond to yield requests.</p>
-<p>У некоторых подсистем есть осмысленные способы отвечать на запросы уступки.</p>
-<p>For example, an in-memory block cache could write back the cached information and release the memory consumed by the cache.</p>
-<p>Например, находящийся в памяти блочный кэш мог бы записать кэшированную информацию обратно и освободить память, потреблённую кэшем.</p>
-<p>Once the child has succeeded in freeing up resources, it reports to the parent by issuing a so-called yield response via a remote procedure call to the parent.</p>
-<p>Как только дочернему компоненту удалось освободить ресурсы, он отчитывается родителю, выдавая так называемый ответ уступки через удалённый вызов процедур к родителю.</p>
-<p>The parent may respond to a yield response by withdrawing resources from the child's PD session.</p>
-<p>Родитель может ответить на ответ уступки снятием ресурсов с PD-сессии дочернего компонента.</p>
+<article lang="ru" itemscope itemtype="https://schema.org/Article">
+<h1 itemprop="headline">[1]</h1>
+<div itemprop="articleBody">
+
+      
+      <div>
+<p>Н. П. Брусенцов</p>
+<p>ИСКУССТВО ДОСТОВЕРНОГО РАССУЖДЕНИЯ</p>
+<p>Неформальная реконструкция аристотелевой силлогистики<br>и булевой математики мысли</p>
+<p>Москва<br>Фонд «Новое тысячелетие»<br>1998</p>
+<p>[2]</p>
+<p>ББК 73<br>Б89</p>
+<p>Б89 Брусенцов Н. П. Искусство достоверного рассуждения. Неформальная реконструкция аристотелевой силлогистики и булевой математики мысли. — М.: Фонд «Новое тысячелетие», 1998. — 136 с.</p>
+<p>Систематическое содержательное исследование фундаментальных в информатике булевой и аристотелевой систем отображения неколичественных взаимосвязей.<br>Рассмотрены методы анализа заданных в дискретном универсуме ситуаций.<br>Выявлена сущность основных взаимосвязей — совместимости, несовместимости, несоисключенности, комплементарности, принадлежности, следования и др.<br>Охарактеризованы важнейшие частные универсумы и их соотношение. Построена исчерпывающая адекватная алгебраическая модель силлогистики Аристотеля.</p>
+<p>ISBN 5-86947-026-9 © Брусенцов Н. П., 1998</p>
+<p>[3]</p>
+<p>ПРЕДИСЛОВИЕ</p>
+<p>Искусство достоверного (доказательного) рассуждения — это не формальный вывод по предустановленным правилам в «принятой» системе аксиом, бесперспективность которого показал Гедель; это неформальное выявление и однозначное выражение точного смысла базисных связок (по Лейбницу — «алфавитных характеров»), а затем конструирование, т.е. представление комбинациями связок, всевозможных взаимосвязей и систематическое исследование их. Сущность связок извлекается из обозначенных ими операций («рефлексивная абстракция» по Пиаже) посредством таблиц истинности.<br>Конструирование и исследование взаимосвязей (отношений) осуществляется методами алгебры Буля—Джевонса—Порецкого и ее обобщения — алгебры совокупностей, а также при помощи наглядного представления отношений на диаграмме Кэррола.</p>
+<p>В целом рассматриваемое искусство воссоздает на современном «технологическом» уровне адекватный инструментарий дискретного (символьного) отображения реальности в духе аристотелева «Органона» и лейбницевой «Универсальной характеристики». Есть основания надеяться, что такая конструктивная, диалектическая (в ленинском понимании) информатика будет способствовать воспитанию недогматического типа мышления и позволит преодолеть застой в интеллектуальных применениях компьютеров.</p>
+<p>Автор выражает сердечную благодарность Умут Бейсенбаевне Кемельбековой, президенту фонда «Новое тысячелетие», постоянный интерес которой и забота о том, чтобы книга была все-таки написана, имели решающее значение для достижения поставленной цели, Яну Вильямовичу Сиверцу ван Рейземе, председателю Экспертного Совета, заинтересованность которого в разработке поднятых в книге проблем вселяла уверенность в том, что работа по решению их не будет напрасной, что результаты практически нужны. Эта поддержка приобрела особую важность в связи с тем, что на опыте предыдущей книги [3] обнаружилось странное безразличие профессиональных логиков к состоятельности принципов их науки.</p>
+<p>Нелегкую и кропотливую работу по набору, корректуре и оформлению макета книги выполнили Владилен Петрович Роэин и Хосе Рамиль Альварес, превосходя самого автора в стремлении сделать все наилучшим образом. Дружески благодарен им.</p>
+<p>Н. Брусенцов. 22 марта 1998 г.</p>
+<p>[4]</p>
+<p>1. НЕУДОВЛЕТВОРИТЕЛЬНОСТЬ СОВРЕМЕННОЙ НАУКИ О МЫШЛЕНИИ</p>
+<p>В эпоху компьютеров и информационных технологий, когда новая главная наука — информатика — получила даже больший резонанс, чем предшествовавшая ей блистательная кибернетика, не будет излишним еще раз обратиться к древним истокам этой, поистине, в широком понимании ее, науки наук, о которой основоположник ее — Аристотель — сказал: «... будучи способом исследования, она прокладывает путь к началам всех учений.» [«Топика», кн. 1, гл. 2, 101b3]. Именно принципиальные основы информатики, заложенные Аристотелем в его трактатах, известных под общим названием «Органон» (т.е. орудие, инструмент исследования), заслуживают сегодня особого внимания, осмысления, прояснения и развития. Положения этих трактатов составили в дальнейшем предмет науки о мышлении (о том, как правильно мыслить) — логики, а вернее, различных ее версий — от стоической и схоластической до диалектической и современной математической, противопоставляемой так называемой традиционной, якобы аристотелевой.</p>
+<p>Логика во все времена была и остается в наше время чрезвычайно почитаемой наукой и непременной компонентой фундаментального образования, но вместе с тем она постоянно подвергается критике, должно быть, потому, что трудоемкое усвоение ее многочисленных понятий и правил не гарантирует обещанного развития мыслительных способностей. Примером критики этого рода служит убийственная оценка, высказанная Гегелем: «Сравнение образов, до которых поднялись дух практического и религиозного миров и дух науки во всякого рода реальном и идеальном сознании, с образом, который носит логика (его сознание о своей чистой сущности), являет столь огромное различие, что даже при самом поверхностном рассмотрении не может не бросаться тотчас же в глаза, что это последнее сознание совершенно не соответствует тем взлетам и недостойно их... в той форме и с тем содержанием, с каким логика излагается в учебниках, она сделалась предметом презрения. Ее еще тащат за собой больше из-за смутного чувства, что совершенно без логики не обойтись, и из-за сохранившегося еще привычного, традиционного представления о ее важности, нежели из убеждения, что то обычное содержание и занятие теми пустыми формами ценны и полезны.» [«Энциклопедия философских наук», т. 1, стр. 105].</p>
+<p>[5]</p>
+<p>К сожалению, спустя почти два века оценка эта не устарела — ни провозглашенная самим Гегелем спекулятивная диалектическая логика, ни интенсивно разрабатываемые математиками символические исчисления положения не выправили. Разделяя высказанное Гегелем в том же сочинении мнение, что «польза логики для субъекта определяется тем, насколько она развивает ум» [стр. 108], придется признать, что этой пользы по-прежнему нет.<br>Действительно, едва ли удастся отыскать человека, который, проштудировав курс логики, будь то традиционной или математической, сделался бы от этого более умным, сообразительным, убедительно и здраво рассуждающим. Развитие ума не сводится к выучиванию формальных правил и алгоритмов: ведь даже безупречно зная все правила, надо еще понимать, какое из них в том или ином случае применимо, да и некогда, рассуждая, думать о правилах.</p>
+<p>Ум — это способность понимать, постигать, как нечто устроено и как оно функционирует. Правила же позволяют в известной мере обходиться без понимания, благодаря чему возникли схоластика, догматизм, бюрократия и другие неблаговидные последствия формализации. Но в информатике, в программировании и теории алгоритмов «формализм» — самый уважаемый термин.<br>Происходит же он из формальной логики — науки, норовящей избавить людей от необходимости понимать и рассуждать содержательно, а искусство умозаключения свести к механическому манипулированию «формами мысли» по предустановленным этой наукой правилам, якобы гарантирующим от ошибок.</p>
+<p>По мнению Я. Лукасевича: «Формализм требует, чтобы одна и та же мысль всегда выражалась при помощи точно одних и тех же рядов слов, расположенных одним и тем же способом. В том случае, когда доказательство построено в соответствии с этим принципом, мы в состоянии контролировать его законность исключительно на основании его внешней формы.» [9, стр. 53].</p>
+<p>Подобный подход (а то, что наделали логики, начиная от стоиков и по сей день, вполне соответствует этому принципу) нельзя не расценить как глубочайшее заблуждение, которому логика обязана своей участью. Не только для людей, но и для роботов в столь обременительном принципе нет никакой необходимости. В рассуждениях недопустимо обозначать одним и тем же именем разные вещи, но одна и та же вещь может быть обозначена и охарактеризована многими именами и выражениями. Другое дело, что логика должна располагать методами тождественного преобразования выражений, в частности, преобразования их к нормальным формам, обеспечивающим безошибочность сравнения их и оценки.</p>
+<p>[6]</p>
+<p>Следует решительно возразить против широко распространенного мнения, будто Аристотель является отцом или основателем формальной логики. Известно, что Аристотель ввел «термины» — буквы, что позволило абстрагироваться от конкретного смысла представленных в суждении объектов, сведя сущность самого суждения к выражению взаимосвязи между абстрактными («неопределенными») терминами, и заняться изучением этих взаимосвязей. Он открыл, всесторонне исследовал и реализовал на практике принцип достоверного доказательного рассуждения — силлогизм, согласно которому взаимосвязь двух терминов А и Б может быть в благоприятных случаях установлена исходя из того, какого вида связями каждый из них связан с третьим («средним») термином — В.</p>
+<p>Дух и метод Аристотеля проникнуты стремлением объективно выявить взаимосвязи живого бытия и исследовать отображение их в сознании и в языке людей. Никакого повода для обвинения в формализме в трактатах Аристотеля нет — это как раз та наука, которая хотя и нелегко дается, но превосходно развивает ум. Другое дело, что она, по-видимому, не была должным образом воспринята ни его непосредственными учениками, ни возникавшими в дальнейшем школами и направлениями, причем, как преклонявшимися перед ним, так и выступавшими против него — за немногими исключениями его учение главным образом извращали. Об этом известные слова Ленина: «... из логики Аристотеля (который всюду, на каждом шагу ставит вопрос именно о диалектике) сделали мертвую схоластику, выбросив все поиски, колебания, приемы, постановки вопросов.» [8, стр. 326].</p>
+<p>В наше время непреходящее значение аристотелева наследия все еще не осознано и не оценено. Хуже того, если сохраняющаяся в составе гуманитарного образования «традиционная логика» догматически воспроизводит законы, фигуры и правила силлогистики, то входящая в образование естественников математическая логика, не считая нужным досконально разобраться в этих законах и фигурах (все-таки безупречно выполняющихся на практике в любых рассуждениях, не исключая математических), подменяет подлинный смысл силлогистических суждений.</p>
+<p>[7]</p>
+<p>Делают это якобы для простоты, то ли по соображениям «математической целесообразности». Вот известное объяснение: «... по Аристотелю, высказывание „Все А суть Б“ считается истинным лишь, если существуют предметы, которые суть А. Наше отклонение в этом пункте от Аристотеля оправдывается потребностями математических применений логики, где класть в основу аристотелево понимание было бы нецелесообразно.» [4, стр. 79].</p>
+<p>Что это за «потребности математических применений», можно только гадать, но то, что аристотелево понимание соответствует естественноязыковому смыслу высказывания — это точно (силлогистика Аристотеля тем, в частности, и замечательна, что в ней адекватно отображена логика естественного языка и мышления человека). Зачем же увеличивать двусмысленность естественного языка, которая и без того порицается как его существенный недостаток, да к тому же извращать смысл фундаментального в логике словосочетания?</p>
+<p>Кстати, столь необходимый для математических применений смысл в естественном языке выражает высказывание: «Не существует такого, что было бы А и не-Б».</p>
+<p>Выхолащивать аристотелево (естественноязыковое) истолкование общеутвердительного суждения не было никакой необходимости. Более того, отбросив установленное Аристотелем, математическая логика лишилась благоприятной возможности выявить сущность важнейшего, в частности, и для математики, отношения. Надо было не отбрасывать, а разобраться в том, что усмотрел Аристотель, ибо суждение «Все А суть Б» истолковано им как выражающее отношение следования — «Из А следует Б». [3, стр. 138].</p>
+<p>Вот оно, аристотелево определение следования: «... когда два [объекта] относятся друг к другу так, что, если есть один, необходимо есть и второй, тогда, если нет второго, не будет и первого; однако если второй есть, то необходимо, чтобы был и первый. Но невозможно, чтобы одно и то же было необходимо и когда другое есть, и когда его нет.» [«Первая аналитика», кн. 2, гл. 4, 57b1].</p>
+<p>Так что дело не в математических применениях, а в неспособности математической логики разобраться в силлогистике Аристотеля и адекватно отобразить ее в своих исчислениях. За исключением неудавшихся попыток Лейбница, о котором теперь говорят, что «и самые счастливые свои идеи он принес в жертву желанию вновь получить полностью правила Аристотеля, даже те, которые несовместимы с понятием пустого множества» [Бурбаки Н. Теория множеств. — М.: Мир, 1965, стр. 306], и игнорируемой ортодоксальными матлогиками монографии Я. Лукасевича [9], также не достигшего цели, обстоятельные исследования силлогистики современными средствами, по-видимому, не производились. По крайней мере, ссылок на результаты таких исследований в руководствах по математической логике нет.</p>
+<p>[8]</p>
+<p>Но едва ли не в каждом из них встречаются бездоказательные утверждения, будто аристотелева силлогистика исчерпывается одноместным исчислением предикатов или будто «Аристотель и его последователи вплоть до двадцатого века не признавали понятий с пустым объемом.» [Колмогоров А. Н., Драгалин А. Г. Введение в математическую логику. — М.: Изд-во Моск.<br>ун-та, 1982, стр. 18].</p>
+<p>Подобное свидетельствует о незнании теории Аристотеля и порочит не ее, а слишком самоуверенных, но необъективных математиков. Аристотель предпочитал экстенсиональной (объемной) трактовке интенсиональную (смысловую), и «понятие с пустым объемом» у него называется «невозможным». Нетрудно убедиться в том, что «пустые множества» в силлогистике Аристотеля имеются и вполне совместимы с ее принципами. Например, суждение «Все А суть В» означает ситуацию, которая характеризуется, в частности, тем, что множество объектов, которым было бы присуще вместе А и не-В, пусто, т.е.<br>объекты этого вида в данной ситуации невозможны.</p>
+<p>Неверно полагать, будто аристотелево понимание суждения «Все А суть В» отличается от математического тем, что предполагает существование предметов, которые суть А. Произведя соответствующую корректировку выражения этого суждения в логике предикатов, как то сделано С. К. Клини [5, стр. 169]: нетрудно убедиться, что скорректированное таким образом выражение не удовлетворяет закону контрапозиции: суждение «Все не-В суть не-А» не тождественно суждению «Все А суть В», как это должно быть по Аристотелю и по здравому смыслу. Кроме того, оказывается, что скорректированное выражение не удовлетворяет силлогистическому закону исключенного третьего, который устанавливает, что дополнением для «Все А суть В» служит суждение «Некоторые А суть не-В». Корректировка обеспечила выполнение силлогистического закона подчинения частного суждения «Некоторые А суть В» общему «Все А суть В», разрушив закон исключенного третьего, который до нее выполнялся.</p>
+<p>∃x А(x) &amp; ∀x(А(x) → В(x)),</p>
+<p>[9]</p>
+<p>Силлогистика же и адекватно отображенная в ней реальность требуют совместного удовлетворения трех указанных законов — контрапозиции, подчинения и исключенного третьего. Так что проблема не в «непризнании пустого».</p>
+<p>Гуманитарным логикам несогласованность силлогистики с исчислениями математической логики естественно доставляет серьезную озабоченность. Ведь общепринято, что силлогистика — основа доказательного рассуждения, и известно, что правильно построенные силлогизмы непременно подтверждаются практикой. Теперь же оказывается, что принципы этой фундаментальной системы несовместимы (как сказано Н. Бурбаки) с принципами современной математической логики, с понятием пустого множества, а при попытках уточнить выражения силлогистических суждений средствами матлогики не удается совместить закон исключенного третьего с законами подчинения.</p>
+<p>Понятно, что гуманитарии не могут отмахнуться от Аристотеля с той легкостью (легкомыслием), с какой это сделали матлогики: гуманитарии немыслимы без естественного языка, силлогизмов, модальностей, немыслимы без Аристотеля. Поэтому они обязаны доказать, что «матлогические выпады» против силлогистики — клевета, что система Аристотеля корректна и верно отображает взаимосвязи реальности.</p>
+<p>Следует заметить, что искомое доказательство уже осуществлено самим Аристотелем и содержится в дошедших до нас его трактатах (в «Органоне»), но уж поскольку из этих трактатов удалось вычитать «непризнание понятий с пустым объемом», то рассчитывать на понимание и принятие доказательства в целом не приходится. Чтобы аристотелево обоснование силлогистики стало обозримым и убедительным, оно должно быть реставрировано или реконструировано средствами современной информатики, например, с использованием того же символьного языка матлогики (логики предикатов)<br>либо подходящего алгебраического языка, наглядного отображения суждений диаграммами [6].</p>
+<p>Нельзя сказать, что гуманитарные логики не разрабатывают указанную проблему, особенно после появления монографии Яна Лукасевича «Аристотелева силлогистика с точки зрения современной формальной логики» [9], в которой осуществлено аксиоматическое построение некоторой версии «позитивной» (с неотрицаемыми терминами) силлогистики и исследованы положения аристотелевой теории модальностей, к сожалению, с формальной точки зрения.</p>
+<p>[10]</p>
+<p>Книга Лукасевича послужила примером для ряда других аксиоматических определений силлогистики, т.е. таких, в которых сущность ее базисных суждений — общеутвердительного Axy, частноутвердительного Ixy, общеотрицательного Exy и частноотрицательного Oxy — пытаются установить путем задания набора аксиом, выражающих законы, связывающие эти суждения и т.п. Если бы Аристотель шел этим путем и в качестве результата оставил исчерпывающий перечень аксиом своей системы, то лучшего способа ее реставрации не стоило искать — все свелось бы к тому, чтобы словесно сформулированные аксиомы выразить посредством современной символики. Но аристотелевой аксиоматики нет, и поэтому можно без конца изобретать правдоподобные ее версии, не имея возможности формально установить, которая из них соответствует оригиналу.</p>
+<p>друг с другом. Например, законы подчинения — Axy ∧ Ixy = Axy,</p>
+<p>Exy ∧ Oxy = Exy, законы комплементарности — Ixy = ¬Exy, Oxy = ¬Axy,</p>
+<p>совершенные модусы силлогизма — AyzAxy ∨ Axz = Axz, AyzIxy ∨ Ixz = Ixz</p>
+<p>Другой путь — охарактеризовать сущность суждений A, E, I, O «изнутри», сконструировав соответствующие им отношения между терминами и выразив их при помощи связок, обозначающих более простые (базисные) отношения. Как правило, для этого пользуются языком логики предикатов и говорят о «погружении» силлогистики в исчисление предикатов. Ясно, что различных «погружений» может быть столько же, сколько соответствующих им вариантов аксиоматики. Известно уже множество версий силлогистики, причем число их увеличивается, должно быть, потому, что не находят такой, которую безоговорочно можно признать аристотелевой.</p>
+<p>Есть основания опасаться, что попыткам не будет конца, поскольку верная версия уже возникала, но не была принята. Она указана в статье Е. К. Войшвилло «Опыт построения исчисления предикатов, приближенного к естественному языку» [Логическая структура научного знания. — М.: Наука, 1965, стр. 218–252], в которой высказано мнение, что Аристотель, возможно, исходил из предпосылки о непустоте и неуниверсальности терминов силлогизма — условие, при котором оказываются оправданными все установленные им формы.</p>
+<p>Но условие это автор не принял, полагая, что «аппарат вывода, построенный на такой основе, лишен какой-либо практической значимости».</p>
+<p>В статье В. А. Смирнова «Силлогистика без закона исключенного третьего и ее погружение в исчисление предикатов» [Исследование логических систем. — М.: Наука, 1970, стр. 68–77] приведены выражения силлогистических суждений, отвечающие, как нетрудно убедиться, высказанному Е. К. Войшвилло условию: Однако в числе предложенных в последующих публикациях В. А. Смирнова «адекватных переводов» суждений силлогистики подобного не имеется и нет даже ссылок на указанную статью, из чего можно заключить, что версия «без закона исключенного третьего» была отклонена. Внимательное исследование проблемы показывает, что построенное В. А. Смирновым в цитированной статье «погружение» при определенных условиях (в универсуме Аристотеля)</p>
+<p>[11]</p>
+<p>(AS P)+ = ∃x S(x) &amp; ∃x ¬P(x) &amp; ∀x(S(x) → P(x))</p>
+<p>(ES P)+ = ∃x S(x) &amp; ∃x P(x) &amp; ∀x(S(x) → ¬P(x))</p>
+<p>(IS P)+ = ∃x ¬S(x) &amp; ∃x ¬P(x) &amp; ∃x(S(x) &amp; P(x))</p>
+<p>(OS P)+ = ∃x ¬S(x) &amp; ∃x P(x)  &amp; ∃x(S(x) &amp; ¬P(x))</p>
+<p>совместимо с силлогистическими законами исключенного третьего [3, стр. 138].</p>
+<p>2. ВОССОЗДАНИЕ АРИСТОТЕЛЕВЫХ НАЧАЛ ДОСТОВЕРНОГО РАССУЖДЕНИЯ</p>
+<p>Неформальное (содержательное) исследование способно восполнить имеющиеся в силлогистике пробелы и даже исправить ошибки, но исходить такое исследование должно не из результатов Аристотеля как из непреложной данности, а из той задачи, которую он решал. Задача же эта заключалась в отыскании способов достоверного рассуждения — как получить из словосочетаний, отображающих взаимосвязи вещей, другие словосочетания, отображающие взаимосвязи, которые исходными словосочетаниями не представлены явно, но неявно содержатся в них. Люди и до Аристотеля умели рассуждать, пользуясь, например, аналогией и эмпирически установленными соотношениями, Аристотель же сделал рассуждение доказательным: информация, неявно содержащаяся в исходных словосочетаниях языка, может быть выявлена и оказывается достоверной в том смысле, что если исходные данные соответствуют действительному положению вещей, то и получаемые заключения непременно подтвердятся на практике.</p>
+<p>Достоверное рассуждение Аристотель понимал именно как согласие с реальностью: «... говорить о сущем, что его нет, или о не-сущем, что оно есть — значит говорить ложное, а говорить, что сущее есть или не-сущее не есть — значит говорить истинное.» [«Метафизика», кн. 4, гл. 7, 1011b26].</p>
+<p>[12]</p>
+<p>В качестве первейшего начала, без принятия которого исключается всякая возможность рассуждать, он установил принцип недопустимости противоречия (принцип непротиворечивости), остающийся и по сей день необходимым критерием состоятельности теоретических построений: «... очевидно, что противолежащие друг другу высказывания об одном не могут быть истинны в одно и то же время» [1063b15], «... противоречащее одно другому не может сказываться вместе» [1007b18].</p>
+<p>Но для реализации рассуждения только непротиворечивости недостаточно. Ведь и противоречие возникает лишь после того, как мы, различая, например, что такое А и что такое не-А, пытаемся совместить эти исключающие друг друга определенности. Рассуждение (теоретическое рассуждение) по Аристотелю устроено следующим образом. Наши восприятия объектов реальности однозначно отображаются в слова и словосочетания языка, моделирующего взаимосвязи реальности, подобно тому как при помощи счетных камешков моделируются вычисления, а затем получаемые в результате мысленного моделирования словосочетания отображаются обратно в мир вещей.</p>
+<p>Чтобы подобная система могла успешно функционировать, наше восприятие реальности должно быть отчетливым, дискретным. Каждую «вещь» мы воспринимаем как ее отличие от всех иных вещей. О существовании в реальности объекта, обозначенного (отображенного) буквой А, можно говорить лишь при наличии в той же реальности объектов, которые воспринимаются как нечто отличное от него. В противном случае этот объект не может быть воспринят и опознан, рассуждать о нем нельзя, он не существует, не есть сущность.</p>
+<p>Силлогистика Аристотеля представляет собой словесное отображение именно такой чувственно воспринимаемой реальности. Это множество (а точнее сказать, пространство) ортогональных двузначных символов — «терминов», каждый из которых существует как представляемое им отличие, как единство противоположностей, выражающееся в принадлежности данному множеству самого термина, скажем, А, и вместе с тем его отрицания не-А. Если допустить, что множеству принадлежит только А и не принадлежит не-А, либо что ему принадлежит не-А, но не принадлежит А, то сущность А (соответственно не-А) окажется неуловимой, причем множество утратит множественность — станет одноэлементным, неспособным отображать характеризующие реальность различия.</p>
+<p>Вот почему термины силлогистики не могут быть ни «пустыми», ни «универсальными», а должны быть реальными определенностями, которые одним «вещам» присущи, а другим не присущи.</p>
+<p>[13]</p>
+<p>Это требование (требование различимости) является столь же непременным, как и требование непротиворечивости. В частности, ему должны удовлетворять все суждения силлогистики — утвердительные и отрицательные, общие и частные, причем именно таким образом они обретают свой естественноязыковый смысл.</p>
+<p>Вместе с тем аристотелево понимание терминов приходится несколько модифицировать. Как справедливо отметил А. С. Ахманов [2, стр. 102], Аристотелю не удалось преодолеть разрыва между общим и единичным: если общее является у него первым по природе, ибо оно определяет единичное, то единичное есть первое для познания, поскольку общее познается только через единичное: «... для уразумения через определение первее общее, а для чувственного восприятия — единичное.» [«Метафизика», кн. 5, гл. 11, 1018b32]. Все-таки, несмотря на эти колебания, «первыми сущностями» Аристотель назвал единичные вещи, потому что с них начинается познание действительности: «все остальное или сказывается о них, как о подлежащих, или же находится в них, как в подлежащих.» [«Категории», гл. 5, 2b4].</p>
+<p>Сами «единичные термины» не могут ни о чем другом сказываться, не могут выступать в роли сказуемого. Силлогистика же предполагает однородность терминов по отношению к использованию их в качестве подлежащих и сказуемых суждений. Усматривая в этом причину того, почему единичные термины в силлогистике «опущены», Ян Лукасевич заключил, что «самым большим дефектом аристотелевской логики является то, что в ней не нашлось места единичным терминам.» [9, стр. 40].</p>
+<p>Заключение, конечно, не бесспорное, однако тип терминов в силлогистике, определяющий, в частности, род объектов, которые допустимы в качестве значений этих переменных, надо уточнить. При этом должно быть прояснено и отношение между общим и единичным, разрыв между которыми Гегель диалектически преодолевал при помощи «особенного» [Джохадзе Д. В. Основные этапы развития античной философии. — М.: Наука, 1977, стр. 159].</p>
+<p>Что же означают термины в суждениях силлогистики, которые Аристотель, как верно замечено Я. Лукасевичем, предполагает однородными? Хрестоматийный пример — «Всякий человек есть животное» — говорит будто бы о том, что значениями абстрактных терминов силлогизма являются вещи, точнее — имена вещей.</p>
+<p>[14]</p>
+<p>С этим можно согласиться, если называть «вещами» все то, о чем что-либо может быть сказано, что можно как-то охарактеризовать, т.е. не только «материальные предметы», но и их качества, свойства, отношения и т.п. Но вот что говорит Аристотель: «... так как нельзя при рассуждениях приносить самые вещи, а вместо вещей мы пользуемся как их знаками именами, то мы полагаем, что то, что происходит с именами, происходит и с вещами, как это происходит со счетными камешками для тех, кто ведет счет.» [«О софистических опровержениях», гл. 1, 165a5].</p>
+<p>Ясно, что приносить можно было бы только материальные вещи, реальные предметы, т.е. «вещь» понимается здесь Аристотелем в узком, «обиходном» смысле — это единичная вещь, доступная нашему восприятию. Какие же рассуждения могут быть о таких вещах? Ведь даже в простейшем суждении «Всякий человек есть животное» ни «человек» («всякий человек»), ни «животное» не являются единичными вещами: оба слова именуют не конкретные вещи, а классы, характеристические определенности (атрибуты) вещей.<br>Выходит, что в теоретических рассуждениях значениями терминов являются не единичные вещи (первые сущности), а характеристики (атрибуты) вещей, квалифицируемые Аристотелем как, хотя и «первые по природе», но все-таки «вторые сущности».</p>
+<p>Правильнее будет принять, что при рассуждениях вещи заменяются не именами, а своими словесными характеристиками, выражающими особенности вещей, их отличия друг от друга, отношения между ними. Наши чувства воспринимают вещь не как единую «первую сущность», а как комплекс ее атрибутов, определенностей, каждая из которых познается в результате сопоставления единичных вещей, одинаковых во всех прочих отношениях, но различных, или противоположных, в том, что надлежит познать. Например, ребенку показывают, как это рекомендует Мария Монтессори [Dr. Montessori's Own Handbook. — London, 1914], два кубика или шарика, которые совершенно идентичны, за исключением размера, и говорят: «Этот большой», «Этот малый», «Этот больше (меньше), чем тот». Либо берут внешне совершенно идентичные шарики (кубики, брусочки), грубо различные по весу, определяя различие словами: «Этот легкий», «Этот тяжелый», «Этот тяжелее (легче), чем тот». Аналогично устанавливаются различия по форме, цвету и другим определенностям, позволяющим охарактеризовать «единичную», т.е. конкретную в принятом пространстве терминов-критериев, вещь.</p>
+<p>[15]</p>
+<p>Точно так же поступает исследователь, изучающий вещи в интересующем его отношении. Он берет образцы по возможности идентичные во всех других отношениях (фиксирует все прочие параметры) и прослеживает выявляемую зависимость, например, все ли рассматриваемые предметы одинакового размера (веса, формы), как соотносятся различия в весе и различия в размере и т.д.</p>
+<p>Так что Аристотель ошибался, принимая единичные вещи первыми по познанию — они вторичны по познанию, как и по природе. Верно то, что познаем мы путем сопоставления единичных (конкретных) вещей и поэтому без них не может быть знания, в том числе и знания «общего». Однако знание наше с самого начала абстрактно — единичная вещь познается в тех или иных отношениях, с тех или иных сторон. Более того, мы никогда не знаем (не можем знать) отдельно взятую материальную вещь как «абсолютно единичную» (совершенно конкретную), потому что не в состоянии воспринять ее в том бесконечном числе отношений, которым она обособлена в реальности, к тому же, непрерывно изменяющейся. Указанный выше «разрыв» между единичным и общим на самом деле имеет место между ограниченностью нашего интеллекта и беспредельностью, непрерывностью, а также динамичностью познаваемого мира.</p>
+<p>«Мы не можем представить, выразить, смерить, изобразить движения, не прервав непрерывного, не упростив, угрубив, не разделив, не омертвив живого. Изображение движения мыслью есть всегда огрубление, омертвление, — и не только мыслью, но и ощущением, и не только движения, но и всякого понятия. И в этом суть диалектики.» [8, стр. 233].</p>
+<p>Итак, понятие «единичной вещи» в силлогистике может быть только относительным, определяемым как индивидная, исчерпывающая в пространстве рассматриваемых первичных (не детализируемых в рамках данного рассмотрения) критериев характеристика (как «точка» этого пространства).<br>Такая характеристика при фиксированном наборе (количестве и составе)<br>критериев, совершенно конкретна, «единична», но конкретна лишь относительно этого набора. При расширении набора или модификации состава принимаемых во внимание критериев достигнутая в прежнем составе индивидность («единичность») характеристики утрачивается. Абсолютная единичность даже в статике связана с необходимостью учитывать бесконечное число критериев.</p>
+<p>[обрыв файла: исходник кончается на полуслове «…динамичностью п»]</p>
       </div>
-    </article>
-  </div>
+    
+</div>
+</article>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap"><span>© 2026 Читалка</span> <span>Сгенерировано из файла: genodeA23.txt</span></div>
-</footer>
-
 </body>
 </html>
